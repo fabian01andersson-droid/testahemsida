@@ -1,0 +1,2529 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BridgeToGrants — Finansiering. Förenklat.</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#0066cc;--dark:#0a0a0c;--gray:#f5f5f7;
+  --text:#1d1d1f;--muted:#86868b;--slate:#64748b;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;color:var(--text);background:#fff;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,h5{font-family:'Manrope',sans-serif;font-weight:900;letter-spacing:-0.02em}
+a{text-decoration:none;color:inherit}
+img{max-width:100%}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:500;background:rgba(255,255,255,0.88);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid rgba(0,0,0,0.07);height:64px;display:flex;align-items:center}
+.nav-inner{max-width:1200px;margin:0 auto;padding:0 28px;display:flex;justify-content:space-between;align-items:center;width:100%;gap:32px}
+
+/* LOGO */
+.nav-logo{display:flex;align-items:center;flex-shrink:0;cursor:pointer}
+.nav-logo-svg{height:36px;width:auto}
+
+/* DROPDOWN NAV */
+.nav-menu{display:flex;gap:4px;list-style:none;align-items:center}
+.nav-item{position:relative}
+.nav-trigger{
+  display:flex;align-items:center;gap:5px;padding:6px 14px;border-radius:999px;
+  font-size:13px;font-weight:600;color:rgba(29,29,31,.75);
+  background:rgba(255,255,255,0.01);border:none;cursor:pointer;
+  font-family:'Inter',sans-serif;white-space:nowrap;
+  transition:transform .18s,box-shadow .18s,color .18s;
+  backdrop-filter:url("#container-glass") blur(0.5px);
+  -webkit-backdrop-filter:url("#container-glass") blur(0.5px);
+  box-shadow:
+    0 0 6px rgba(0,0,0,.02),
+    inset 0 0 4px 2px rgba(0,0,0,.05),
+    0 0 8px rgba(255,255,255,.08);
+}
+.nav-trigger:hover,.nav-trigger.open{
+  color:var(--dark);
+  transform:scale(1.04);
+  box-shadow:
+    0 2px 8px rgba(0,0,0,.07),
+    inset 3px 3px .5px -3px rgba(0,0,0,.85),
+    inset -3px -3px .5px -3px rgba(0,0,0,.8),
+    inset 1px 1px 1px -.5px rgba(0,0,0,.55),
+    inset -1px -1px 1px -.5px rgba(0,0,0,.55),
+    inset 0 0 6px 6px rgba(0,0,0,.1),
+    0 0 12px rgba(255,255,255,.12);
+}
+.nav-trigger svg{transition:transform .2s;flex-shrink:0}
+.nav-trigger.open svg{transform:rotate(180deg)}
+
+/* DROPDOWN PANEL */
+.dropdown{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);min-width:280px;background:#fff;border:1px solid rgba(0,0,0,.09);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.14),0 4px 12px rgba(0,0,0,.06);padding:8px;opacity:0;visibility:hidden;transform:translateX(-50%) translateY(-8px);transition:opacity .22s,transform .22s,visibility .22s;pointer-events:none}
+.dropdown.wide{min-width:440px}
+.nav-item:hover .dropdown,.dropdown.show{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0);pointer-events:auto}
+
+/* Fix edge cases - align left for first/last items */
+.nav-item:first-child .dropdown{left:0;transform:none}
+.nav-item:first-child .dropdown.show,.nav-item:first-child:hover .dropdown{transform:translateY(0)}
+.nav-item:last-child .dropdown{left:auto;right:0;transform:none}
+.nav-item:last-child .dropdown.show,.nav-item:last-child:hover .dropdown{transform:translateY(0)}
+
+.dropdown-header{padding:10px 12px 6px;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:var(--muted)}
+.dropdown-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;transition:background .15s;cursor:pointer}
+.dropdown-item:hover{background:var(--gray)}
+.dropdown-item-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.dropdown-item-text strong{display:block;font-size:13px;font-weight:700;color:var(--dark);margin-bottom:1px}
+.dropdown-item-text span{font-size:11px;color:var(--muted);line-height:1.3}
+.dropdown-divider{height:1px;background:#f0f0f0;margin:6px 4px}
+.dropdown-footer{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--gray);margin-top:4px;cursor:pointer;transition:background .15s}
+.dropdown-footer:hover{background:#eaeaea}
+.dropdown-footer span{font-size:12px;font-weight:700;color:var(--blue)}
+.dropdown-footer-arrow{color:var(--blue);font-size:14px}
+
+/* Wide 2-column dropdown */
+.dropdown-cols{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+
+/* ACTIONS */
+.nav-actions{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.nav-login{font-size:12px;font-weight:600;color:rgba(29,29,31,.7);padding:6px 12px;border-radius:10px;transition:all .18s}
+.nav-login:hover{color:var(--dark);background:rgba(0,0,0,.05)}
+.nav-cta{background:var(--dark);color:#fff;padding:8px 18px;border-radius:999px;font-size:12px;font-weight:700;transition:background .2s;white-space:nowrap}
+.nav-cta:hover{background:#2a2a2a}
+
+/* HAMBURGER */
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:6px;border-radius:8px}
+.hamburger span{display:block;width:20px;height:2px;background:var(--dark);margin:4px 0;transition:.25s;border-radius:2px}
+
+/* MOBILE MENU */
+.mobile-menu{display:none;position:fixed;inset:0;background:#fff;z-index:600;padding:0;flex-direction:column;overflow-y:auto}
+.mobile-menu.open{display:flex}
+.mobile-menu-header{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid #f0f0f0}
+.mobile-close{background:none;border:none;font-size:22px;cursor:pointer;padding:4px;color:var(--dark)}
+.mobile-nav-items{padding:16px 16px 40px}
+.mobile-section{margin-bottom:8px;border-radius:16px;overflow:hidden}
+.mobile-section-trigger{width:100%;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;font-family:'Manrope',sans-serif;font-size:18px;font-weight:800;color:var(--dark);background:none;border:none;cursor:pointer;text-align:left}
+.mobile-section-trigger .arrow{font-size:14px;transition:transform .2s;color:var(--muted)}
+.mobile-section-trigger.open .arrow{transform:rotate(180deg)}
+.mobile-sub-items{display:none;padding:4px 8px 12px}
+.mobile-sub-items.open{display:block}
+.mobile-sub-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;cursor:pointer;transition:background .15s}
+.mobile-sub-item:hover{background:var(--gray)}
+.mobile-sub-item-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.mobile-sub-item strong{display:block;font-size:14px;font-weight:700;color:var(--dark)}
+.mobile-sub-item span{font-size:11px;color:var(--muted)}
+.mobile-actions{padding:0 16px 32px;display:flex;flex-direction:column;gap:10px}
+.mobile-cta{background:var(--dark);color:#fff;padding:14px;border-radius:16px;font-weight:700;font-size:15px;text-align:center;cursor:pointer;border:none;font-family:'Manrope',sans-serif}
+
+/* SECTIONS */
+section{padding:64px 24px}
+.container{max-width:1100px;margin:0 auto}
+.section-label{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.4em;color:var(--muted);margin-bottom:24px}
+.section-label.blue{color:var(--blue)}
+
+/* PAGE TABS */
+.page{display:none}.page.active{display:block}
+.page-tabs{display:none}
+
+/* HERO */
+.hero{position:relative;min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 24px 64px;overflow:hidden}
+.hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:high-quality;z-index:0}
+.hero-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.52) 0%,rgba(0,0,0,.28) 50%,rgba(0,0,0,.62) 100%);z-index:1}
+.hero-content{position:relative;z-index:2}
+.hero h1{font-size:clamp(28px,4.5vw,64px);line-height:1;margin-bottom:24px;color:#fff;text-shadow:0 4px 32px rgba(0,0,0,.4)}
+.hero h1 span{color:#93c5fd}
+.hero p{font-size:clamp(14px,1.6vw,18px);font-weight:500;color:rgba(255,255,255,.72);max-width:500px;margin:0 auto 40px;line-height:1.6}
+.hero .section-label{color:rgba(255,255,255,.5);margin-bottom:32px}
+/* Scroll indicator */
+.scroll-hint{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px}
+.scroll-hint span{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.35em;color:rgba(255,255,255,.35)}
+.scroll-line{width:1px;height:32px;background:linear-gradient(to bottom,rgba(255,255,255,.35),transparent);animation:scrollPulse 1.6s ease-in-out infinite}
+@keyframes scrollPulse{0%,100%{transform:scaleY(1);opacity:.5}50%{transform:scaleY(1.3);opacity:1}}
+/* Hero button overrides */
+.hero .btn-black{background:#fff;color:var(--dark)}
+.hero .btn-black:hover{background:#f0f0f0}
+.hero .btn-outline{border-color:rgba(255,255,255,.4);color:#fff}
+.hero .btn-outline:hover{background:rgba(255,255,255,.1)}
+.btn-group{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:0 40px;height:56px;border-radius:999px;font-family:'Manrope',sans-serif;font-weight:700;font-size:15px;cursor:pointer;transition:all .25s;border:none;white-space:nowrap}
+.btn-black{background:var(--dark);color:#fff}
+.btn-black:hover{background:#333;transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--dark);border:2px solid rgba(0,0,0,0.15)}
+.btn-outline:hover{border-color:var(--dark);background:rgba(0,0,0,0.03)}
+.btn-white{background:#fff;color:var(--dark)}
+.btn-white:hover{background:#f5f5f7}
+
+/* LIVE METRICS */
+.metrics-bar{padding:24px;border-top:1px solid #e8e8e8;border-bottom:1px solid #e8e8e8}
+.metrics-inner{max-width:1100px;margin:0 auto;padding:0 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px}
+.live-badge{display:flex;align-items:center;gap:10px}
+.pulse{position:relative;width:10px;height:10px}
+.pulse-dot{position:absolute;inset:0;border-radius:50%;background:#22c55e}
+.pulse-ring{position:absolute;inset:0;border-radius:50%;background:rgba(34,197,94,.4);animation:ping 1.5s cubic-bezier(0,0,.2,1) infinite}
+@keyframes ping{0%{transform:scale(1);opacity:.8}75%,100%{transform:scale(2);opacity:0}}
+.live-label{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:var(--muted)}
+.metrics-stats{display:flex;gap:48px;flex-wrap:wrap}
+.stat-item{text-align:center}
+.stat-val{font-family:'Manrope',sans-serif;font-size:28px;font-weight:900;color:var(--dark);letter-spacing:-0.02em}
+.stat-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);margin-top:4px}
+
+/* GRID */
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:48px;align-items:start}
+
+/* CARDS */
+.card{background:#fff;border:1px solid #e8ecf0;border-radius:40px;padding:40px;transition:all .4s}
+.card:hover{box-shadow:0 20px 60px rgba(0,0,0,.1);transform:translateY(-4px)}
+.card-dark{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:40px;padding:40px;backdrop-filter:blur(10px)}
+.card-icon{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:28px;font-size:22px}
+.icon-blue{background:#eff6ff;color:var(--blue)}
+.icon-green{background:#f0fdf4;color:#16a34a}
+.icon-purple{background:#faf5ff;color:#7c3aed}
+.icon-amber{background:#fffbeb;color:#d97706}
+.card h3{font-size:22px;margin-bottom:12px}
+.card p{color:var(--muted);line-height:1.6;font-size:15px}
+.card-link{display:inline-flex;align-items:center;gap:6px;color:var(--blue);font-weight:700;font-size:13px;margin-top:24px;transition:gap .2s}
+.card-link:hover{gap:10px}
+
+/* BG */
+.bg-gray{background:var(--gray)}
+.bg-dark{background:var(--dark);color:#fff}
+
+/* PROCESS */
+.process-card{background:var(--gray);border-radius:32px;padding:32px;display:flex;gap:24px;align-items:flex-start;transition:background .2s}
+.process-card:hover{background:#e8e8ea}
+.process-num{font-size:40px;font-weight:900;color:rgba(0,0,0,.1);flex-shrink:0;font-family:'Manrope',sans-serif}
+.process-card h4{font-size:17px;margin-bottom:6px}
+.process-card p{font-size:13px;color:var(--muted);line-height:1.6}
+
+/* PRICING */
+.pricing-card{border-radius:40px;padding:40px;display:flex;flex-direction:column;border:1px solid #e8ecf0;background:#fff}
+.pricing-card.popular{background:var(--dark);color:#fff;border:2px solid var(--blue);transform:scale(1.03)}
+.badge-popular{display:inline-block;background:var(--blue);color:#fff;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.2em;padding:6px 16px;border-radius:999px;margin-bottom:20px}
+.price{font-size:36px;font-weight:900;font-family:'Manrope',sans-serif;margin:16px 0 8px}
+.price-note{font-size:13px;color:var(--muted);margin-left:6px;font-weight:500}
+.popular .price-note{color:rgba(255,255,255,.4)}
+.feature-list{list-style:none;margin:24px 0 32px;flex:1}
+.feature-list li{display:flex;align-items:flex-start;gap:10px;padding:8px 0;font-size:14px}
+.check{color:#22c55e;flex-shrink:0;margin-top:2px}
+.popular .check{color:#60a5fa}
+.popular .feature-list li{color:rgba(255,255,255,.75)}
+.pricing-btn{display:block;text-align:center;padding:14px;border-radius:16px;font-weight:700;font-size:14px;transition:all .2s;cursor:pointer;border:none}
+.pricing-btn-dark{background:#fff;color:var(--dark)}
+.pricing-btn-dark:hover{background:#f5f5f7}
+.pricing-btn-outline{background:transparent;border:1.5px solid #e8ecf0;color:var(--dark)}
+.pricing-btn-outline:hover{background:var(--gray)}
+.pricing-btn-outline-white{background:transparent;border:1.5px solid rgba(255,255,255,.2);color:#fff}
+.pricing-btn-outline-white:hover{background:rgba(255,255,255,.08)}
+
+/* PROGRAMS */
+.program-card{border-radius:32px;padding:32px;background:#fff;border:1px solid #e8ecf0;transition:all .3s}
+.program-card:hover{box-shadow:0 12px 40px rgba(0,0,0,.08);transform:translateY(-2px)}
+.program-cat{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3em;color:var(--blue);margin-bottom:12px}
+.program-budget{font-size:11px;font-weight:700;color:var(--muted);margin-top:8px}
+
+/* CASES */
+.case-card{border-radius:40px;background:#fff;border:1px solid #e8ecf0;overflow:hidden;transition:all .4s}
+.case-card:hover{box-shadow:0 20px 60px rgba(0,0,0,.1);transform:translateY(-4px)}
+.case-header{padding:32px 32px 24px;border-bottom:1px solid #f0f0f0}
+.case-tag{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:var(--blue);margin-bottom:12px}
+.case-amount{font-size:36px;font-weight:900;font-family:'Manrope',sans-serif;color:var(--dark)}
+.case-body{padding:32px}
+.case-section{margin-bottom:20px}
+.case-section-title{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);margin-bottom:6px}
+.case-quote{font-style:italic;color:var(--muted);font-size:14px;line-height:1.6;border-left:3px solid var(--blue);padding-left:16px;margin-top:20px}
+
+/* RESULTS */
+.results-table{width:100%;border-collapse:collapse;font-size:14px}
+.results-table th{text-align:left;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);padding:12px 16px;border-bottom:2px solid #e8ecf0}
+.results-table td{padding:16px;border-bottom:1px solid #f0f0f0}
+.results-table tr:hover td{background:var(--gray)}
+.rate-high{color:#16a34a;font-weight:700}
+.rate-avg{color:var(--muted)}
+
+/* TEAM */
+.team-card{border-radius:40px;background:#fff;border:1px solid #e8ecf0;padding:40px;text-align:center;transition:all .4s}
+.team-card:hover{box-shadow:0 20px 60px rgba(0,0,0,.08);transform:translateY(-4px)}
+.avatar{width:80px;height:80px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Manrope',sans-serif;font-size:28px;font-weight:900;color:#fff;margin:0 auto 20px}
+.avatar-blue{background:linear-gradient(135deg,#0066cc,#0099ff)}
+.avatar-teal{background:linear-gradient(135deg,#0d9488,#14b8a6)}
+.avatar-purple{background:linear-gradient(135deg,#7c3aed,#a855f7)}
+.avatar-orange{background:linear-gradient(135deg,#ea580c,#f97316)}
+.team-role{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.25em;color:var(--blue);margin-bottom:12px}
+.team-bio{font-size:14px;color:var(--muted);line-height:1.7;margin-top:12px}
+.team-years{font-size:13px;font-weight:700;color:var(--muted);margin-top:8px}
+
+/* CONTACT */
+.contact-form{background:var(--gray);border-radius:40px;padding:48px}
+.form-group{margin-bottom:20px}
+.form-group label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.15em;color:var(--muted);margin-bottom:8px}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:14px 18px;border:1.5px solid #e0e4e8;border-radius:14px;font-size:14px;font-family:'Inter',sans-serif;background:#fff;transition:border-color .2s;outline:none}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--blue)}
+.form-group textarea{min-height:120px;resize:vertical}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.contact-info{display:flex;flex-direction:column;gap:20px}
+.contact-item{background:var(--gray);border-radius:24px;padding:24px 28px}
+.contact-item-label{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:var(--muted);margin-bottom:6px}
+.contact-item-value{font-size:16px;font-weight:700;color:var(--dark)}
+.booking-card{background:var(--dark);border-radius:32px;padding:32px;color:#fff;margin-top:20px}
+.booking-card h4{font-size:20px;margin-bottom:8px}
+.booking-card p{font-size:14px;color:rgba(255,255,255,.5);margin-bottom:20px}
+
+/* KNOWLEDGE */
+.article-card{border-radius:32px;background:#fff;border:1px solid #e8ecf0;padding:32px;display:flex;gap:20px;align-items:flex-start;transition:all .3s}
+.article-card:hover{box-shadow:0 12px 40px rgba(0,0,0,.08);transform:translateY(-2px)}
+.article-icon{width:48px;height:48px;border-radius:12px;background:#eff6ff;color:var(--blue);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px}
+.article-cat{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.25em;color:var(--blue);margin-bottom:6px}
+.article-time{font-size:11px;color:var(--muted);margin-top:4px}
+
+/* MATCHER */
+.matcher{max-width:700px;margin:0 auto}
+.question-card{background:var(--gray);border-radius:32px;padding:40px;margin-bottom:24px}
+.question-card h3{font-size:22px;margin-bottom:24px}
+.options{display:flex;flex-direction:column;gap:10px}
+.option{padding:14px 20px;border:1.5px solid #e0e4e8;border-radius:14px;background:#fff;cursor:pointer;font-size:14px;font-weight:500;transition:all .2s;text-align:left;font-family:'Inter',sans-serif}
+.option:hover{border-color:var(--blue);background:#eff6ff;color:var(--blue)}
+.option.selected{border-color:var(--blue);background:#eff6ff;color:var(--blue);font-weight:700}
+.progress{height:4px;background:#e8ecf0;border-radius:999px;margin-bottom:40px;overflow:hidden}
+.progress-fill{height:100%;background:var(--blue);border-radius:999px;transition:width .4s}
+.result-card{background:var(--gray);border-radius:24px;padding:24px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.result-name{font-weight:700;font-size:15px}
+.result-desc{font-size:13px;color:var(--muted);margin-top:2px}
+.result-score{flex-shrink:0}
+.score-badge{background:var(--blue);color:#fff;font-weight:900;font-size:14px;font-family:'Manrope',sans-serif;padding:6px 14px;border-radius:999px}
+
+/* NEWSLETTER */
+.newsletter-box{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:40px;padding:48px 56px;display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap}
+.newsletter-input-row{display:flex;gap:12px;flex-wrap:wrap}
+.nl-input{height:52px;padding:0 20px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.08);color:#fff;border-radius:16px;font-size:14px;outline:none;min-width:240px;transition:border-color .2s;font-family:'Inter',sans-serif}
+.nl-input::placeholder{color:rgba(255,255,255,.2)}
+.nl-input:focus{border-color:rgba(255,255,255,.25)}
+.nl-btn{height:52px;padding:0 28px;background:#fff;color:var(--dark);font-weight:700;font-size:14px;border-radius:16px;border:none;cursor:pointer;transition:background .2s;display:inline-flex;align-items:center;gap:8px;font-family:'Manrope',sans-serif;white-space:nowrap}
+.nl-btn:hover{background:#f0f0f0}
+
+/* FOOTER */
+footer{background:var(--dark);color:#fff;padding:80px 24px 0}
+.footer-inner{max-width:1100px;margin:0 auto}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;padding-bottom:64px}
+.footer-brand{font-family:'Manrope',sans-serif;font-size:20px;font-weight:900;letter-spacing:-0.03em;margin-bottom:16px;display:block}
+.footer-tagline{font-size:12px;color:rgba(255,255,255,.2);line-height:1.7;max-width:200px}
+.footer-col h4{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:rgba(255,255,255,.3);margin-bottom:20px}
+.footer-col ul{list-style:none}
+.footer-col li{margin-bottom:10px}
+.footer-col a{font-size:13px;color:rgba(255,255,255,.4);transition:color .2s}
+.footer-col a:hover{color:#fff}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.05);padding:28px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+.footer-copy{font-size:11px;color:rgba(255,255,255,.2)}
+.footer-legal{display:flex;gap:20px}
+.footer-legal a{font-size:11px;color:rgba(255,255,255,.2);transition:color .2s}
+.footer-legal a:hover{color:rgba(255,255,255,.5)}
+
+/* CHATBOT */
+.chat-widget{position:fixed;bottom:24px;right:24px;z-index:500}
+.chat-toggle{width:52px;height:52px;border-radius:50%;background:var(--dark);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 24px rgba(0,0,0,.3);transition:transform .2s}
+.chat-toggle:hover{transform:scale(1.05)}
+.chat-box{position:absolute;bottom:64px;right:0;width:340px;background:#fff;border-radius:24px;box-shadow:0 24px 80px rgba(0,0,0,.2);overflow:hidden;display:none}
+.chat-box.open{display:flex;flex-direction:column}
+.chat-header{background:var(--dark);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+.chat-header h4{font-size:14px;font-weight:700}
+.chat-close{background:none;border:none;color:#fff;cursor:pointer;font-size:18px;opacity:.6}
+.chat-messages{padding:16px;max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg{padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5;max-width:85%}
+.msg-bot{background:var(--gray);align-self:flex-start}
+.msg-user{background:var(--blue);color:#fff;align-self:flex-end}
+.chat-input-row{padding:12px;border-top:1px solid #f0f0f0;display:flex;gap:8px}
+.chat-input{flex:1;padding:8px 14px;border:1.5px solid #e0e4e8;border-radius:12px;font-size:13px;outline:none;font-family:'Inter',sans-serif}
+.chat-send{background:var(--dark);color:#fff;border:none;border-radius:12px;padding:8px 14px;cursor:pointer;font-size:13px;font-weight:700;font-family:'Manrope',sans-serif}
+
+/* COOKIE */
+.cookie-banner{position:fixed;bottom:24px;left:24px;max-width:380px;background:var(--dark);color:#fff;border-radius:24px;padding:24px;z-index:500;box-shadow:0 16px 48px rgba(0,0,0,.4);display:none}
+.cookie-banner.show{display:block}
+.cookie-banner p{font-size:13px;color:rgba(255,255,255,.6);line-height:1.6;margin-bottom:16px}
+.cookie-actions{display:flex;gap:10px}
+.cookie-accept{background:#fff;color:var(--dark);border:none;padding:8px 20px;border-radius:12px;font-weight:700;font-size:13px;cursor:pointer}
+.cookie-decline{background:transparent;color:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.15);padding:8px 20px;border-radius:12px;font-size:13px;cursor:pointer}
+
+/* SUCCESS TOAST */
+.toast{position:fixed;top:80px;right:24px;background:#22c55e;color:#fff;padding:14px 20px;border-radius:14px;font-size:14px;font-weight:600;z-index:600;opacity:0;transform:translateY(-10px);transition:all .3s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .nav-menu,.nav-login{display:none}
+  .hamburger{display:block}
+}
+@media(max-width:768px){
+  .hero{padding:80px 24px 64px}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .grid-2{grid-template-columns:1fr}
+  .newsletter-box{flex-direction:column}
+  .form-row{grid-template-columns:1fr}
+  .metrics-stats{gap:24px}
+  .pricing-card.popular{transform:none}
+  section{padding:64px 24px}
+}
+@media(max-width:480px){
+  .footer-grid{grid-template-columns:1fr}
+  .metrics-stats{gap:16px;justify-content:center}
+  .stat-val{font-size:22px}
+}
+
+/* ANIMATIONS */
+.fade-in{opacity:0;transform:translateY(20px);transition:opacity .6s,transform .6s}
+.fade-in.visible{opacity:1;transform:none}
+
+/* ACTIVE NAV */
+.nav-links a.active-link{color:var(--dark);font-weight:700}
+
+/* ── GALLERY4 CAROUSEL ── */
+.g4-section{padding:80px 0;overflow:hidden}
+.g4-header{max-width:1100px;margin:0 auto;padding:0 24px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:48px}
+.g4-header-left h2{font-size:clamp(28px,4vw,52px);font-weight:800;line-height:1.1;margin-bottom:12px;letter-spacing:-.02em}
+.g4-header-left p{max-width:480px;color:var(--muted);font-size:16px;line-height:1.6}
+.g4-nav{display:flex;gap:8px;flex-shrink:0}
+.g4-btn{width:40px;height:40px;border-radius:10px;border:1.5px solid #e0e0e0;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;color:var(--dark);font-size:18px;line-height:1}
+.g4-btn:hover:not(:disabled){background:var(--gray)}
+.g4-btn:disabled{opacity:.3;cursor:default}
+.g4-track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none;padding:4px 24px 8px max(24px,calc(50vw - 526px));scroll-padding-left:max(24px,calc(50vw - 526px))}
+.g4-track::-webkit-scrollbar{display:none}
+.g4-item{flex-shrink:0;width:320px;scroll-snap-align:start}
+@media(min-width:1024px){.g4-item{width:360px}}
+.g4-card{position:relative;min-height:27rem;border-radius:18px;overflow:hidden;display:block;text-decoration:none}
+@media(min-width:768px){.g4-card{aspect-ratio:5/4;min-height:0}}
+@media(min-width:1024px){.g4-card{aspect-ratio:16/9}}
+.g4-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .35s ease}
+.g4-card:hover .g4-img{transform:scale(1.05)}
+.g4-grad{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 0%,rgba(10,10,12,.35) 45%,rgba(10,10,12,.88) 100%)}
+.g4-content{position:absolute;left:0;right:0;bottom:0;padding:24px 28px}
+.g4-tag{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.15em;color:rgba(255,255,255,.55);margin-bottom:6px}
+.g4-title{font-size:18px;font-weight:700;font-family:'Manrope',sans-serif;color:#fff;line-height:1.3;margin-bottom:8px}
+.g4-desc{font-size:13px;line-height:1.5;color:rgba(255,255,255,.72);margin-bottom:16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.g4-read{font-size:12px;font-weight:700;color:rgba(255,255,255,.8);display:flex;align-items:center;gap:6px;transition:gap .2s}
+.g4-card:hover .g4-read{gap:10px}
+.g4-dots{display:flex;justify-content:center;gap:8px;margin-top:28px}
+.g4-dot{height:8px;width:8px;border-radius:999px;background:rgba(10,10,12,.15);border:none;cursor:pointer;padding:0;transition:all .25s}
+.g4-dot.active{background:var(--dark);width:24px}
+@media(max-width:768px){.g4-nav{display:none}}
+
+/* ── BOOKING WIDGET ── */
+.booking-widget{max-width:680px;margin:0 auto;background:#fff;border-radius:28px;padding:44px;box-shadow:0 2px 32px rgba(0,0,0,.07),0 0 0 1px rgba(0,0,0,.04)}
+.bk-steps{display:flex;align-items:center;margin-bottom:44px}
+.bk-step{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);transition:.2s;white-space:nowrap}
+.bk-step.active{color:var(--dark)}
+.bk-step.done{color:#16a34a}
+.bk-step-num{width:26px;height:26px;border-radius:50%;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;transition:.2s;flex-shrink:0}
+.bk-step.active .bk-step-num{background:var(--dark);color:#fff}
+.bk-step.done .bk-step-num{background:#dcfce7;color:#16a34a}
+.bk-step-line{flex:1;height:1px;background:#e8e8e8;margin:0 10px}
+/* Calendar */
+.bk-cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.bk-cal-title{font-size:17px;font-weight:800;font-family:'Manrope',sans-serif;text-transform:capitalize}
+.bk-cal-nav{width:36px;height:36px;border-radius:10px;border:1.5px solid #e0e0e0;background:#fff;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:.15s;color:var(--dark);line-height:1}
+.bk-cal-nav:hover{background:var(--gray)}
+.bk-wd-row{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
+.bk-wd{text-align:center;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;padding:4px 0 8px}
+.bk-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.bk-d{display:flex;align-items:center;justify-content:center;height:40px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;border:1.5px solid transparent;color:var(--dark)}
+.bk-d.empty,.bk-d.disabled{pointer-events:none}
+.bk-d.disabled{color:#d8d8d8}
+.bk-d.avail:hover{background:#eff6ff;border-color:#93c5fd;color:var(--blue)}
+.bk-d.today{border-color:var(--blue);color:var(--blue);font-weight:800}
+.bk-d.picked{background:var(--dark)!important;color:#fff!important;border-color:var(--dark)!important}
+/* Time slots */
+.bk-time-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 28px}
+.bk-time-slot{padding:12px 6px;border:1.5px solid #e8e8e8;border-radius:12px;text-align:center;font-size:13px;font-weight:700;cursor:pointer;transition:.15s;font-family:'Manrope',sans-serif;color:var(--dark)}
+.bk-time-slot:hover{border-color:var(--blue);color:var(--blue);background:#eff6ff}
+.bk-time-slot.picked{background:var(--dark);color:#fff;border-color:var(--dark)}
+/* Form */
+.bk-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+.bk-f{display:flex;flex-direction:column;gap:5px}
+.bk-f.full{grid-column:1/-1}
+.bk-f label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bk-f input,.bk-f select,.bk-f textarea{padding:11px 14px;border:1.5px solid #e0e0e0;border-radius:10px;font-size:14px;font-family:'Inter',sans-serif;color:var(--dark);background:#fff;outline:none;transition:.15s}
+.bk-f input:focus,.bk-f select:focus,.bk-f textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,102,204,.1)}
+.bk-f textarea{resize:vertical;min-height:88px}
+.bk-summary-pill{display:inline-flex;align-items:center;gap:8px;background:#f5f5f7;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;color:var(--dark)}
+.bk-back{background:none;border:none;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;padding:0;display:inline-flex;align-items:center;gap:4px;transition:color .15s}
+.bk-back:hover{color:var(--dark)}
+/* Confirm */
+.bk-confirm{text-align:center;padding:20px 0 8px}
+.bk-confirm-icon{width:76px;height:76px;background:#f0fdf4;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 28px;animation:bkPop .45s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes bkPop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@media(max-width:600px){.bk-form-grid{grid-template-columns:1fr}.booking-widget{padding:24px}.bk-time-grid{grid-template-columns:repeat(3,1fr)}.bk-steps{gap:0}}
+
+/* ── LIQUID GLASS BUTTON ── */
+.nav-liquid-btn{
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  gap:6px;padding:7px 16px;border:none;background:transparent;cursor:pointer;
+  border-radius:999px;font-size:12px;font-weight:600;color:var(--dark);
+  text-decoration:none;white-space:nowrap;
+  transition:transform .3s ease;
+}
+.nav-liquid-btn:hover{transform:scale(1.05)}
+.glass-shadow{
+  position:absolute;inset:0;border-radius:999px;pointer-events:none;z-index:0;
+  box-shadow:
+    0 0 6px rgba(0,0,0,.03),0 2px 6px rgba(0,0,0,.08),
+    inset 3px 3px .5px -3px rgba(0,0,0,.9),
+    inset -3px -3px .5px -3px rgba(0,0,0,.85),
+    inset 1px 1px 1px -.5px rgba(0,0,0,.6),
+    inset -1px -1px 1px -.5px rgba(0,0,0,.6),
+    inset 0 0 6px 6px rgba(0,0,0,.12),
+    inset 0 0 2px 2px rgba(0,0,0,.06),
+    0 0 12px rgba(255,255,255,.15);
+}
+.glass-backdrop{
+  position:absolute;inset:0;border-radius:999px;overflow:hidden;
+  isolation:isolate;z-index:-1;
+  -webkit-backdrop-filter:url("#container-glass") blur(1px);
+  backdrop-filter:url("#container-glass") blur(1px);
+}
+.glass-content{position:relative;z-index:10;pointer-events:none}
+
+/* ── METAL BUTTON ── */
+.nav-metal-wrap{
+  position:relative;display:inline-flex;border-radius:10px;padding:1.5px;
+  background:linear-gradient(to bottom,#000,#A0A0A0);cursor:pointer;
+  box-shadow:0 3px 8px rgba(0,0,0,.08);
+  transition:transform .25s cubic-bezier(.1,.4,.2,1),box-shadow .25s cubic-bezier(.1,.4,.2,1);
+  transform-origin:center;
+}
+.nav-metal-wrap:hover{box-shadow:0 4px 12px rgba(0,0,0,.16)}
+.nav-metal-wrap:active{transform:translateY(2px) scale(.99);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.metal-inner-ring{
+  position:absolute;inset:1px;border-radius:8px;pointer-events:none;
+  background:linear-gradient(to bottom,#fff 0%,#3E3E3E 50%,#E5E5E5 100%);
+  transition:filter .25s;
+}
+.nav-metal-wrap:hover .metal-inner-ring{filter:brightness(1.08)}
+.nav-metal-btn{
+  position:relative;z-index:10;margin:1px;border-radius:8px;
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:7px 18px;font-size:12px;font-weight:700;
+  font-family:'Manrope',sans-serif;white-space:nowrap;
+  background:linear-gradient(to bottom,#B9B9B9,#777);
+  color:#fff;text-shadow:0 -1px 0 rgba(60,60,60,1);
+  border:none;cursor:pointer;text-decoration:none;
+  transition:transform .25s cubic-bezier(.1,.4,.2,1),filter .25s;
+}
+.nav-metal-wrap:hover .nav-metal-btn{filter:brightness(1.05)}
+.nav-metal-wrap:active .nav-metal-btn{transform:scale(.97)}
+.metal-shine{
+  position:absolute;inset:0;border-radius:8px;z-index:20;pointer-events:none;
+  background:linear-gradient(to right,transparent,rgba(255,255,255,.18),transparent);
+  opacity:0;transition:opacity .25s;
+}
+.nav-metal-wrap:hover .metal-shine{opacity:1}
+
+/* Mobile metal CTA */
+.mobile-metal-wrap{
+  position:relative;display:flex;border-radius:14px;padding:1.5px;
+  background:linear-gradient(to bottom,#000,#A0A0A0);
+  box-shadow:0 3px 8px rgba(0,0,0,.1);
+  transition:transform .25s cubic-bezier(.1,.4,.2,1),box-shadow .25s;
+  transform-origin:center;
+}
+.mobile-metal-wrap:active{transform:translateY(2px) scale(.99)}
+.mobile-metal-inner{
+  position:absolute;inset:1px;border-radius:12px;pointer-events:none;
+  background:linear-gradient(to bottom,#fff 0%,#3E3E3E 50%,#E5E5E5 100%);
+}
+.mobile-metal-btn{
+  position:relative;z-index:10;margin:1px;border-radius:12px;width:calc(100% - 2px);
+  display:flex;align-items:center;justify-content:center;
+  padding:14px;font-size:15px;font-weight:700;
+  font-family:'Manrope',sans-serif;
+  background:linear-gradient(to bottom,#B9B9B9,#777);
+  color:#fff;text-shadow:0 -1px 0 rgba(60,60,60,1);
+  border:none;cursor:pointer;
+  transition:filter .25s;
+}
+.mobile-metal-wrap:active .mobile-metal-btn{filter:brightness(.95)}
+
+/* ── NAV BACKDROP (Apple-style blur) ── */
+#nav-backdrop{
+  position:fixed;inset:0;top:64px;z-index:490;
+  background:rgba(0,0,0,0.18);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  opacity:0;visibility:hidden;
+  transition:opacity .28s ease,visibility .28s ease;
+  pointer-events:none;
+}
+#nav-backdrop.show{opacity:1;visibility:visible;pointer-events:auto}
+
+/* ── SEARCH BUTTON ── */
+.nav-search-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:none;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--dark);transition:background .15s;flex-shrink:0;
+}
+.nav-search-btn:hover{background:var(--gray)}
+.nav-search-btn svg{display:block}
+
+/* ── SEARCH OVERLAY ── */
+#search-overlay{
+  position:fixed;top:64px;left:0;right:0;z-index:600;
+  background:rgba(255,255,255,0.92);
+  backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:1px solid rgba(0,0,0,0.08);
+  padding:20px max(24px,calc(50vw - 580px));
+  transform:translateY(-6px);
+  opacity:0;visibility:hidden;
+  transition:opacity .22s ease,transform .22s ease,visibility .22s ease;
+  box-shadow:0 8px 40px rgba(0,0,0,0.1);
+}
+#search-overlay.show{opacity:1;visibility:visible;transform:translateY(0)}
+.search-inner{display:flex;align-items:center;gap:14px}
+.search-input-wrap{
+  flex:1;display:flex;align-items:center;gap:12px;
+  background:rgba(0,0,0,0.06);border-radius:14px;
+  padding:0 18px;height:50px;
+  transition:background .15s;
+}
+.search-input-wrap:focus-within{background:rgba(0,0,0,0.09)}
+.search-input-wrap svg{flex-shrink:0;color:#86868b}
+.search-input{
+  flex:1;border:none;background:transparent;
+  font-size:17px;font-family:'Manrope',sans-serif;
+  color:var(--dark);outline:none;
+}
+.search-input::placeholder{color:#86868b}
+.search-close{
+  background:none;border:none;cursor:pointer;
+  font-size:14px;font-weight:700;color:var(--muted);
+  padding:8px 14px;border-radius:10px;
+  font-family:'Manrope',sans-serif;
+  transition:background .15s,color .15s;white-space:nowrap;
+}
+.search-close:hover{background:rgba(0,0,0,0.06);color:var(--dark)}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+
+    <!-- LOGOTYP -->
+    <div class="nav-logo" onclick="showPage('home')">
+      <svg class="nav-logo-svg" width="140" height="36" viewBox="0 0 210 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <text x="131" y="13" fill="#c8952a" font-family="Georgia,serif" font-size="11" text-anchor="middle">★</text>
+        <text x="105" y="38" fill="#162040" font-family="Georgia,'Times New Roman',serif" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="0.3">Bridge To Grants</text>
+        <path d="M8 47 Q105 58 202 47" stroke="#c8952a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- DESKTOP DROPDOWN MENY -->
+    <ul class="nav-menu">
+
+      <!-- STÖDTYPER -->
+      <li class="nav-item">
+        <button class="nav-trigger" onclick="toggleDropdown(this)">
+          Stödtyper
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="dropdown wide">
+          <div class="dropdown-header">EU-program vi arbetar med</div>
+          <div class="dropdown-cols">
+            <div class="dropdown-item" onclick="showPage('program')">
+              <div class="dropdown-item-icon" style="background:#eff6ff">🔬</div>
+              <div class="dropdown-item-text"><strong>Horizon Europe</strong><span>Forskning & innovation · 95,5B EUR</span></div>
+            </div>
+            <div class="dropdown-item" onclick="showPage('program')">
+              <div class="dropdown-item-icon" style="background:#f0fdf4">🌱</div>
+              <div class="dropdown-item-text"><strong>Innovation Fund</strong><span>Grön teknologi · 40B EUR</span></div>
+            </div>
+            <div class="dropdown-item" onclick="showPage('program')">
+              <div class="dropdown-item-icon" style="background:#faf5ff">💻</div>
+              <div class="dropdown-item-text"><strong>Digital Europe</strong><span>AI & digitalisering · 7,5B EUR</span></div>
+            </div>
+            <div class="dropdown-item" onclick="showPage('program')">
+              <div class="dropdown-item-icon" style="background:#f0fdf4">🌍</div>
+              <div class="dropdown-item-text"><strong>LIFE</strong><span>Miljö & klimat · 5,4B EUR</span></div>
+            </div>
+            <div class="dropdown-item" onclick="showPage('program')">
+              <div class="dropdown-item-icon" style="background:#fff7ed">🤝</div>
+              <div class="dropdown-item-text"><strong>ESF+</strong><span>Social inkludering · 99B EUR</span></div>
+            </div>
+            <div class="dropdown-item" onclick="showPage('program')">
+              <div class="dropdown-item-icon" style="background:#eff6ff">🏙️</div>
+              <div class="dropdown-item-text"><strong>ERUF</strong><span>Regional utveckling · 226B EUR</span></div>
+            </div>
+            <div class="dropdown-item" onclick="showPage('program')">
+              <div class="dropdown-item-icon" style="background:#fdf4ff">🌐</div>
+              <div class="dropdown-item-text"><strong>Eurostars</strong><span>SME-forskning · internationellt</span></div>
+            </div>
+            <div class="dropdown-item" onclick="showPage('program')">
+              <div class="dropdown-item-icon" style="background:#f0fdf4">🗺️</div>
+              <div class="dropdown-item-text"><strong>Interreg</strong><span>Gränsöverskridande · 8B EUR</span></div>
+            </div>
+          </div>
+          <div class="dropdown-divider"></div>
+          <div class="dropdown-footer" onclick="showPage('program')">
+            <span>Se alla 400+ program</span>
+            <span class="dropdown-footer-arrow">→</span>
+          </div>
+        </div>
+      </li>
+
+      <!-- PROCESSEN -->
+      <li class="nav-item">
+        <button class="nav-trigger" onclick="toggleDropdown(this)">
+          Processen
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="dropdown">
+          <div class="dropdown-header">Så arbetar vi</div>
+          <div class="dropdown-item" onclick="showPage('tjanster')">
+            <div class="dropdown-item-icon" style="background:#f0fdf4">✅</div>
+            <div class="dropdown-item-text"><strong>Reality Check</strong><span>Gratis 15 min · Bedömning av potential</span></div>
+          </div>
+          <div class="dropdown-item" onclick="showPage('tjanster')">
+            <div class="dropdown-item-icon" style="background:#eff6ff">🔍</div>
+            <div class="dropdown-item-text"><strong>Quick Scan</strong><span>2-sidors analys · Leverans 5 dagar</span></div>
+          </div>
+          <div class="dropdown-item" onclick="showPage('tjanster')">
+            <div class="dropdown-item-icon" style="background:#faf5ff">📝</div>
+            <div class="dropdown-item-text"><strong>Ansökningsskrivning</strong><span>Full ansökan av seniora experter</span></div>
+          </div>
+          <div class="dropdown-item" onclick="showPage('tjanster')">
+            <div class="dropdown-item-icon" style="background:#fff7ed">🏆</div>
+            <div class="dropdown-item-text"><strong>Post-Award</strong><span>Rapportering, revision & efterlevnad</span></div>
+          </div>
+          <div class="dropdown-item" onclick="showPage('verktyg')">
+            <div class="dropdown-item-icon" style="background:#f0fdf4">⚡</div>
+            <div class="dropdown-item-text"><strong>AI-Stöd Scanner</strong><span>Matcha er idé mot rätt program</span></div>
+          </div>
+          <div class="dropdown-divider"></div>
+          <div class="dropdown-footer" onclick="showPage('tjanster')">
+            <span>Se hela processen</span>
+            <span class="dropdown-footer-arrow">→</span>
+          </div>
+        </div>
+      </li>
+
+      <!-- PRISER -->
+      <li class="nav-item">
+        <button class="nav-trigger" onclick="toggleDropdown(this)">
+          Priser
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="dropdown">
+          <div class="dropdown-header">Transparent prissättning</div>
+          <div class="dropdown-item" onclick="showPage('tjanster')">
+            <div class="dropdown-item-icon" style="background:#f0fdf4">🚀</div>
+            <div class="dropdown-item-text"><strong>Quick Scan</strong><span>4 900 kr · Engångskostnad</span></div>
+          </div>
+          <div class="dropdown-item" onclick="showPage('tjanster')">
+            <div class="dropdown-item-icon" style="background:#eff6ff">⭐</div>
+            <div class="dropdown-item-text"><strong>Ansökningsskrivning</strong><span>Från 49 000 kr · Per ansökan</span></div>
+          </div>
+          <div class="dropdown-item" onclick="showPage('tjanster')">
+            <div class="dropdown-item-icon" style="background:#faf5ff">🔄</div>
+            <div class="dropdown-item-text"><strong>Post-Award</strong><span>15 000 kr/mån · Löpande</span></div>
+          </div>
+          <div class="dropdown-divider"></div>
+          <div style="padding:10px 12px;background:#eff6ff;border-radius:12px;margin-top:4px">
+            <div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:2px">68% beviljandegrad</div>
+            <div style="font-size:11px;color:var(--muted)">Bäst i branschen. Publicerade siffror.</div>
+          </div>
+          <div class="dropdown-divider"></div>
+          <div class="dropdown-footer" onclick="showPage('tjanster')">
+            <span>Jämför alla paket</span>
+            <span class="dropdown-footer-arrow">→</span>
+          </div>
+        </div>
+      </li>
+
+      <!-- OM OSS -->
+      <li class="nav-item">
+        <button class="nav-trigger" onclick="toggleDropdown(this)">
+          Om oss
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="dropdown">
+          <div class="dropdown-header">Företaget</div>
+          <div class="dropdown-item" onclick="showPage('team')">
+            <div class="dropdown-item-icon" style="background:#eff6ff">👥</div>
+            <div class="dropdown-item-text"><strong>Teamet</strong><span>Seniora experter med EU-bakgrund</span></div>
+          </div>
+          <div class="dropdown-item" onclick="showPage('resultat')">
+            <div class="dropdown-item-icon" style="background:#f0fdf4">📊</div>
+            <div class="dropdown-item-text"><strong>Resultat & Track Record</strong><span>842 MSEK säkrat · 68% beviljandegrad</span></div>
+          </div>
+          <div class="dropdown-item" onclick="showPage('case')">
+            <div class="dropdown-item-icon" style="background:#faf5ff">📁</div>
+            <div class="dropdown-item-text"><strong>Case Studies</strong><span>Verkliga projekt, verkliga siffror</span></div>
+          </div>
+          <div class="dropdown-item" onclick="showPage('kontakt')">
+            <div class="dropdown-item-icon" style="background:#fff7ed">💬</div>
+            <div class="dropdown-item-text"><strong>Kontakta oss</strong><span>Svar inom 24 timmar</span></div>
+          </div>
+          <div class="dropdown-divider"></div>
+          <div class="dropdown-footer" onclick="showPage('kontakt')">
+            <span>Boka gratis Reality Check</span>
+            <span class="dropdown-footer-arrow">→</span>
+          </div>
+        </div>
+      </li>
+
+    </ul>
+
+    <div class="nav-actions">
+      <!-- Search -->
+      <button class="nav-search-btn" onclick="toggleSearch(true)" aria-label="Sök">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <!-- Liquid glass: Logga in -->
+      <a href="#kontakt" class="nav-liquid-btn" onclick="showPage('kontakt')">
+        <div class="glass-backdrop"></div>
+        <div class="glass-shadow"></div>
+        <span class="glass-content">Logga in</span>
+      </a>
+    </div>
+
+    <button class="hamburger" onclick="toggleMenu()" aria-label="Meny">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- NAV BACKDROP -->
+<div id="nav-backdrop" onclick="closeAllDropdowns()"></div>
+
+<!-- SEARCH OVERLAY -->
+<div id="search-overlay">
+  <div class="search-inner">
+    <div class="search-input-wrap">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="searchInput" type="text" placeholder="Sök efter EU-bidrag, tjänster, information…" autocomplete="off">
+    </div>
+    <button class="search-close" onclick="toggleSearch(false)">Avbryt</button>
+  </div>
+</div>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <div class="mobile-menu-header">
+    <div class="nav-logo" onclick="showPage('home');toggleMenu()">
+      <svg class="nav-logo-svg" width="140" height="36" viewBox="0 0 210 54" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <text x="131" y="13" fill="#c8952a" font-family="Georgia,serif" font-size="11" text-anchor="middle">★</text>
+        <text x="105" y="38" fill="#162040" font-family="Georgia,'Times New Roman',serif" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="0.3">Bridge To Grants</text>
+        <path d="M8 47 Q105 58 202 47" stroke="#c8952a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <button class="mobile-close" onclick="toggleMenu()">✕</button>
+  </div>
+
+  <div class="mobile-nav-items">
+
+    <div class="mobile-section">
+      <button class="mobile-section-trigger" onclick="toggleMobileSection(this)">
+        Stödtyper <span class="arrow">▾</span>
+      </button>
+      <div class="mobile-sub-items">
+        <div class="mobile-sub-item" onclick="showPage('program');toggleMenu()"><div class="mobile-sub-item-icon" style="background:#eff6ff">🔬</div><div><strong>Horizon Europe</strong><span>Forskning & innovation</span></div></div>
+        <div class="mobile-sub-item" onclick="showPage('program');toggleMenu()"><div class="mobile-sub-item-icon" style="background:#f0fdf4">🌱</div><div><strong>Innovation Fund</strong><span>Grön teknologi</span></div></div>
+        <div class="mobile-sub-item" onclick="showPage('program');toggleMenu()"><div class="mobile-sub-item-icon" style="background:#faf5ff">💻</div><div><strong>Digital Europe</strong><span>AI & digitalisering</span></div></div>
+        <div class="mobile-sub-item" onclick="showPage('program');toggleMenu()"><div class="mobile-sub-item-icon" style="background:#f0fdf4">🌍</div><div><strong>LIFE</strong><span>Miljö & klimat</span></div></div>
+        <div class="mobile-sub-item" onclick="showPage('program');toggleMenu()"><div class="mobile-sub-item-icon" style="background:#fff7ed">🤝</div><div><strong>ESF+</strong><span>Social inkludering</span></div></div>
+        <div class="mobile-sub-item" onclick="showPage('program');toggleMenu()"><div class="mobile-sub-item-icon" style="background:#eff6ff">🏙️</div><div><strong>ERUF</strong><span>Regional utveckling</span></div></div>
+      </div>
+    </div>
+
+    <div class="mobile-section">
+      <button class="mobile-section-trigger" onclick="toggleMobileSection(this)">
+        Processen <span class="arrow">▾</span>
+      </button>
+      <div class="mobile-sub-items">
+        <div class="mobile-sub-item" onclick="showPage('tjanster');toggleMenu()"><div class="mobile-sub-item-icon" style="background:#f0fdf4">✅</div><div><strong>Reality Check</strong><span>Gratis 15 min</span></div></div>
+        <div class="mobile-sub-item" onclick="showPage('tjanster');toggleMenu()"><div class="mobile-sub-item-icon" style="background:#eff6ff">🔍</div><div><strong>Quick Scan</strong><span>2-sidors analys</span></div></div>
+        <div class="mobile-sub-item" onclick="showPage('tjanster');toggleMenu()"><div class="mobile-sub-item-icon" style="background:#faf5ff">📝</div><div><strong>Ansökningsskrivning</strong><span>Full ansökan</span></div></div>
+        <div class="mobile-sub-item" onclick="showPage('tjanster');toggleMenu()"><div class="mobile-sub-item-icon" style="background:#fff7ed">🏆</div><div><strong>Post-Award</strong><span>Löpande stöd</span></div></div>
+      </div>
+    </div>
+
+    <div class="mobile-section">
+      <button class="mobile-section-trigger" onclick="toggleMobileSection(this)">
+        Priser <span class="arrow">▾</span>
+      </button>
+      <div class="mobile-sub-items">
+        <div class="mobile-sub-item" onclick="showPage('tjanster');toggleMenu()"><div class="mobile-sub-item-icon" style="background:#f0fdf4">🚀</div><div><strong>Quick Scan</strong><span>4 900 kr</span></div></div>
+        <div class="mobile-sub-item" onclick="showPage('tjanster');toggleMenu()"><div class="mobile-sub-item-icon" style="background:#eff6ff">⭐</div><div><strong>Ansökningsskrivning</strong><span>Från 49 000 kr</span></div></div>
+        <div class="mobile-sub-item" onclick="showPage('tjanster');toggleMenu()"><div class="mobile-sub-item-icon" style="background:#faf5ff">🔄</div><div><strong>Post-Award</strong><span>15 000 kr/mån</span></div></div>
+      </div>
+    </div>
+
+    <div class="mobile-section">
+      <button class="mobile-section-trigger" onclick="toggleMobileSection(this)">
+        Om oss <span class="arrow">▾</span>
+      </button>
+      <div class="mobile-sub-items">
+        <div class="mobile-sub-item" onclick="showPage('team');toggleMenu()"><div class="mobile-sub-item-icon" style="background:#eff6ff">👥</div><div><strong>Teamet</strong><span>Seniora experter</span></div></div>
+        <div class="mobile-sub-item" onclick="showPage('resultat');toggleMenu()"><div class="mobile-sub-item-icon" style="background:#f0fdf4">📊</div><div><strong>Resultat</strong><span>842 MSEK säkrat</span></div></div>
+        <div class="mobile-sub-item" onclick="showPage('case');toggleMenu()"><div class="mobile-sub-item-icon" style="background:#faf5ff">📁</div><div><strong>Case Studies</strong></div></div>
+        <div class="mobile-sub-item" onclick="showPage('kontakt');toggleMenu()"><div class="mobile-sub-item-icon" style="background:#fff7ed">💬</div><div><strong>Kontakt</strong></div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="mobile-actions">
+    <div class="mobile-metal-wrap" onclick="showPage('verktyg');toggleMenu()">
+      <div class="mobile-metal-inner"></div>
+      <button class="mobile-metal-btn">Starta AI-scanner ⚡</button>
+    </div>
+    <div class="mobile-metal-wrap" style="background:linear-gradient(to bottom,#555,#ccc)" onclick="showPage('kontakt');toggleMenu()">
+      <div class="mobile-metal-inner" style="background:linear-gradient(to bottom,#f5f5f5 0%,#aaa 50%,#e0e0e0 100%)"></div>
+      <button class="mobile-metal-btn" style="background:linear-gradient(to bottom,#d0d0d0,#999);color:var(--dark);text-shadow:none">Boka Reality Check</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- HOME PAGE -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div id="page-home" class="page active">
+
+  <!-- HERO -->
+  <section class="hero">
+    <!-- Bergsbild i 8K-kvalitet -->
+    <img
+      class="hero-bg"
+      src="1.jpg"
+      alt="Berglandskap med turkost vatten"
+      fetchpriority="high"
+      decoding="async"
+    >
+    <!-- Mörk gradient overlay -->
+    <div class="hero-overlay"></div>
+    <!-- Innehåll -->
+    <div class="hero-content">
+      <p class="section-label" style="text-align:center">Sveriges ledande EU-rådgivare</p>
+      <h1>Finansiering.<br><span>Förenklat.</span></h1>
+      <p>Vi kombinerar senior expertis med AI för att säkra icke-utspädande kapital till innovativa företag.</p>
+      <div class="btn-group">
+        <a class="btn btn-black" href="#kontakt" onclick="showPage('kontakt')">Boka Reality Check →</a>
+      </div>
+    </div>
+    <!-- Scroll-indikator -->
+    <div class="scroll-hint">
+      <span>Skrolla</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- METRICS BAR -->
+  <div class="metrics-bar">
+    <div class="metrics-inner">
+      <div class="live-badge">
+        <div class="pulse"><div class="pulse-dot"></div><div class="pulse-ring"></div></div>
+        <span class="live-label">Live Data — Q2 2026</span>
+      </div>
+      <div class="metrics-stats">
+        <div class="stat-item"><div class="stat-val">842M</div><div class="stat-lbl">SEK Säkrad Finansiering</div></div>
+        <div class="stat-item"><div class="stat-val">68%</div><div class="stat-lbl">Beviljandegrad</div></div>
+        <div class="stat-item"><div class="stat-val">127+</div><div class="stat-lbl">Genomförda Projekt</div></div>
+        <div class="stat-item"><div class="stat-val">4.9</div><div class="stat-lbl">Kundbetyg</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOLS BENTO -->
+  <section class="bg-gray">
+    <div class="container fade-in">
+      <div style="text-align:center;margin-bottom:40px">
+        <h2 style="font-size:clamp(28px,3.5vw,48px)">Verktyg för framgång.</h2>
+        <p style="font-size:15px;color:var(--muted);margin-top:12px;font-weight:500">Allt ni behöver för att maximera era chanser.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card" style="cursor:pointer" onclick="showPage('verktyg')">
+          <div class="card-icon icon-blue">⚡</div>
+          <h3>EU-Stöd Scanner</h3>
+          <p>Matcha er idé mot 400+ program med vår AI-motor. Resultat på sekunder.</p>
+          <span class="card-link">Öppna →</span>
+        </div>
+        <div class="card" style="cursor:pointer" onclick="showPage('verktyg')">
+          <div class="card-icon icon-green">📈</div>
+          <h3>Budgetkalkylator</h3>
+          <p>Beräkna hur mycket stöd ni kan få baserat på projekttyp och kostnader.</p>
+          <span class="card-link">Öppna →</span>
+        </div>
+        <div class="card" style="cursor:pointer" onclick="showPage('verktyg')">
+          <div class="card-icon icon-purple">✅</div>
+          <h3>Ansökningschecklista</h3>
+          <p>Säkerställ att ni har allt på plats innan er ansökan skickas in.</p>
+          <span class="card-link">Öppna →</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY4 HOMEPAGE -->
+  <section class="g4-section" style="padding-top:0">
+    <div class="g4-header">
+      <div class="g4-header-left">
+        <h2>Lyckade ansökningar.</h2>
+        <p>Verkliga projekt, verkliga siffror — hur svenska företag säkrat EU-finansiering med vår hjälp.</p>
+      </div>
+      <div class="g4-nav">
+        <button class="g4-btn" id="g4-prev-home" disabled>&#8592;</button>
+        <button class="g4-btn" id="g4-next-home">&#8594;</button>
+      </div>
+    </div>
+    <div class="g4-track" id="g4-track-home">
+      <div class="g4-item">
+        <a class="g4-card" onclick="showPage('case')">
+          <img class="g4-img" src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&q=80" alt="AI Diagnostics">
+          <div class="g4-grad"></div>
+          <div class="g4-content">
+            <div class="g4-tag">EIC Accelerator · Horizon Europe</div>
+            <div class="g4-title">AI Diagnostics AB</div>
+            <div class="g4-desc">MedTech-bolag säkrade 35,8 MSEK för AI-driven bilddiagnostik utan utspädning av ägarskap.</div>
+            <div class="g4-read">Läs mer <span>&#8594;</span></div>
+          </div>
+        </a>
+      </div>
+      <div class="g4-item">
+        <a class="g4-card" onclick="showPage('case')">
+          <img class="g4-img" src="https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=800&q=80" alt="GreenSteel">
+          <div class="g4-grad"></div>
+          <div class="g4-content">
+            <div class="g4-tag">Innovation Fund · Large Scale</div>
+            <div class="g4-title">GreenSteel Nordic</div>
+            <div class="g4-desc">Stålproducent fick 220 MSEK för fossilfri produktion och minskade CO₂-utsläpp med 85%.</div>
+            <div class="g4-read">Läs mer <span>&#8594;</span></div>
+          </div>
+        </a>
+      </div>
+      <div class="g4-item">
+        <a class="g4-card" onclick="showPage('case')">
+          <img class="g4-img" src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=800&q=80" alt="CityTech">
+          <div class="g4-grad"></div>
+          <div class="g4-content">
+            <div class="g4-tag">Digital Europe · AI Office</div>
+            <div class="g4-title">CityTech Stockholm</div>
+            <div class="g4-desc">Kommunalt bolag fick 18 MSEK för AI-driven trafikoptimering — 31% kortare kötider i innerstaden.</div>
+            <div class="g4-read">Läs mer <span>&#8594;</span></div>
+          </div>
+        </a>
+      </div>
+      <div class="g4-item">
+        <a class="g4-card" onclick="showPage('case')">
+          <img class="g4-img" src="https://images.unsplash.com/photo-1501854140801-50d01698950b?w=800&q=80" alt="Nordic Climate">
+          <div class="g4-grad"></div>
+          <div class="g4-content">
+            <div class="g4-tag">LIFE Programme · Climate Action</div>
+            <div class="g4-title">Nordic Climate Solutions</div>
+            <div class="g4-desc">45 MSEK för Europas första kommersiella koldioxidinfångning i skogsindustrin.</div>
+            <div class="g4-read">Läs mer <span>&#8594;</span></div>
+          </div>
+        </a>
+      </div>
+      <div class="g4-item">
+        <a class="g4-card" onclick="showPage('case')">
+          <img class="g4-img" src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=800&q=80" alt="BioMed">
+          <div class="g4-grad"></div>
+          <div class="g4-content">
+            <div class="g4-tag">Horizon Europe · Health Cluster</div>
+            <div class="g4-title">BioMed Uppsala AB</div>
+            <div class="g4-desc">28 MSEK för mRNA-baserad cancerterapi med Karolinska Institutet och tre EU-partners.</div>
+            <div class="g4-read">Läs mer <span>&#8594;</span></div>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="g4-dots" id="g4-dots-home">
+      <button class="g4-dot active"></button>
+      <button class="g4-dot"></button>
+      <button class="g4-dot"></button>
+      <button class="g4-dot"></button>
+      <button class="g4-dot"></button>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section>
+    <div class="container fade-in">
+      <div class="grid-2">
+        <div>
+          <p class="section-label blue">Vår Metodik</p>
+          <h2 style="font-size:clamp(22px,3vw,38px);line-height:1.05;margin-bottom:16px">Från idé till<br>beviljat bidrag.</h2>
+          <p style="font-size:15px;color:var(--muted);font-weight:500;line-height:1.6;margin-bottom:32px">En beprövad process i fyra steg som maximerar era poäng och minimerar er administration.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+            <div>
+              <p style="font-family:'Manrope',sans-serif;font-size:28px;font-weight:900;color:var(--dark)">68%</p>
+              <p style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:var(--muted);margin-top:6px">Beviljandegrad</p>
+            </div>
+            <div>
+              <p style="font-family:'Manrope',sans-serif;font-size:28px;font-weight:900;color:var(--dark)">842M</p>
+              <p style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:var(--muted);margin-top:6px">Säkrat kapital (SEK)</p>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div class="process-card"><span class="process-num">01</span><div><h4>Reality Check</h4><p>Kostnadsfri 15-minuters bedömning av ert projekts potential.</p></div></div>
+          <div class="process-card"><span class="process-num">02</span><div><h4>Quick Scan</h4><p>2-sidors analys av er idé mot aktuella EU-utlysningar.</p></div></div>
+          <div class="process-card"><span class="process-num">03</span><div><h4>Ansökan</h4><p>Full ansökningsskrivning av seniora EU-experter med AI-stöd.</p></div></div>
+          <div class="process-card"><span class="process-num">04</span><div><h4>Beviljat</h4><p>Post-award management, rapportering och efterlevnad.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES DARK -->
+  <section class="bg-dark">
+    <div class="container fade-in">
+      <div style="text-align:center;margin-bottom:40px">
+        <h2 style="font-size:clamp(22px,3vw,38px);color:#fff">Premium rådgivning.</h2>
+        <p style="font-size:15px;color:rgba(255,255,255,.4);font-weight:500;margin-top:10px">Transparent prissättning. Inga dolda kostnader.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card-dark">
+          <p style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:#60a5fa;margin-bottom:16px">Startpunkt</p>
+          <h3 style="color:#fff;font-size:17px;margin-bottom:8px">Quick Scan</h3>
+          <p style="font-size:13px;color:rgba(255,255,255,.3);line-height:1.6;margin-bottom:20px;flex:1">2-sidors analys av er projektidé mot aktuella utlysningar.</p>
+          <p style="font-size:22px;font-weight:900;font-family:'Manrope',sans-serif;color:#fff;margin-bottom:14px">4 900 kr</p>
+          <a href="#tjanster" onclick="showPage('tjanster')" style="font-size:13px;font-weight:700;color:#60a5fa;display:flex;align-items:center;gap:6px">Läs mer →</a>
+        </div>
+        <div class="card-dark">
+          <p style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:#60a5fa;margin-bottom:16px">Mest populär</p>
+          <h3 style="color:#fff;font-size:17px;margin-bottom:8px">Ansökningsskrivning</h3>
+          <p style="font-size:13px;color:rgba(255,255,255,.3);line-height:1.6;margin-bottom:20px">Full ansökan till valfritt EU-program av seniora experter.</p>
+          <p style="font-size:22px;font-weight:900;font-family:'Manrope',sans-serif;color:#fff;margin-bottom:14px">Från 49 000 kr</p>
+          <a href="#tjanster" onclick="showPage('tjanster')" style="font-size:13px;font-weight:700;color:#60a5fa;display:flex;align-items:center;gap:6px">Läs mer →</a>
+        </div>
+        <div class="card-dark">
+          <p style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:#60a5fa;margin-bottom:16px">Trygghet</p>
+          <h3 style="color:#fff;font-size:17px;margin-bottom:8px">Post-Award</h3>
+          <p style="font-size:13px;color:rgba(255,255,255,.3);line-height:1.6;margin-bottom:20px">Löpande stöd med rapportering, efterlevnad och revision.</p>
+          <p style="font-size:22px;font-weight:900;font-family:'Manrope',sans-serif;color:#fff;margin-bottom:14px">15 000 kr/mån</p>
+          <a href="#tjanster" onclick="showPage('tjanster')" style="font-size:13px;font-weight:700;color:#60a5fa;display:flex;align-items:center;gap:6px">Läs mer →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOCIAL PROOF -->
+  <section>
+    <div class="container fade-in" style="text-align:center">
+      <h2 style="font-size:clamp(22px,3vw,38px);margin-bottom:12px">Bevisade resultat.</h2>
+      <p style="font-size:15px;color:var(--muted);font-weight:500;margin-bottom:40px">Vi publicerar våra siffror. Ingen annan svensk konsult gör det.</p>
+      <div class="grid-4">
+        <div style="background:var(--gray);border-radius:20px;padding:24px">
+          <p style="font-family:'Manrope',sans-serif;font-size:28px;font-weight:900;margin-bottom:8px">842M</p>
+          <p style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:var(--muted)">SEK Säkrad Finansiering</p>
+        </div>
+        <div style="background:var(--gray);border-radius:20px;padding:24px">
+          <p style="font-family:'Manrope',sans-serif;font-size:28px;font-weight:900;margin-bottom:8px">68%</p>
+          <p style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:var(--muted)">Beviljandegrad</p>
+        </div>
+        <div style="background:var(--gray);border-radius:20px;padding:24px">
+          <p style="font-family:'Manrope',sans-serif;font-size:28px;font-weight:900;margin-bottom:8px">127+</p>
+          <p style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:var(--muted)">Genomförda Projekt</p>
+        </div>
+        <div style="background:var(--gray);border-radius:20px;padding:24px">
+          <p style="font-family:'Manrope',sans-serif;font-size:28px;font-weight:900;margin-bottom:8px">4.9</p>
+          <p style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:var(--muted)">Kundbetyg</p>
+        </div>
+      </div>
+      <a href="#resultat" onclick="showPage('resultat')" style="display:inline-flex;align-items:center;gap:8px;color:var(--blue);font-weight:700;margin-top:40px;font-size:15px">Se fullständig dashboard →</a>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section style="border-top:1px solid #e8ecf0">
+    <div class="container fade-in" style="text-align:center">
+      <h2 style="font-size:clamp(22px,3.5vw,48px);line-height:1.05;margin-bottom:16px">Redo att ta nästa steg?</h2>
+      <p style="font-size:15px;color:var(--muted);font-weight:500;margin-bottom:36px;max-width:400px;margin-left:auto;margin-right:auto">Boka en kostnadsfri genomgång med en av våra seniora rådgivare.</p>
+      <a class="btn btn-black" style="height:48px;font-size:14px;padding:0 32px" href="#kontakt" onclick="showPage('kontakt')">Boka Reality Check →</a>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- PROGRAM PAGE -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div id="page-program" class="page">
+  <section class="bg-gray">
+    <div class="container" style="text-align:center">
+      <p class="section-label">EU-Program</p>
+      <h1 style="font-size:clamp(48px,8vw,100px);line-height:.9;margin-bottom:24px">Alla EU-program.<br><span style="color:var(--blue)">En plattform.</span></h1>
+      <p style="font-size:18px;color:var(--muted);font-weight:500;max-width:560px;margin:0 auto 48px">Vi täcker 400+ aktiva EU-finansieringsprogram. Här är de mest relevanta för svenska bolag och kommuner.</p>
+      <a class="btn btn-black" href="#verktyg" onclick="showPage('verktyg')">Starta AI-scanner ⚡</a>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="grid-3">
+        <div class="program-card">
+          <div class="program-cat">Forskning &amp; Innovation</div>
+          <h3>Horizon Europe</h3>
+          <p style="font-size:14px;color:var(--muted);margin-top:8px;line-height:1.6">Världens största program för forskning och innovation. EIC Accelerator för deep tech-bolag.</p>
+          <div class="program-budget">💰 95,5 miljarder EUR</div>
+        </div>
+        <div class="program-card">
+          <div class="program-cat">Digital Transformation</div>
+          <h3>Digital Europe</h3>
+          <p style="font-size:14px;color:var(--muted);margin-top:8px;line-height:1.6">AI, cybersäkerhet och avancerad digitalisering. Kräver konsortium med EU-partner.</p>
+          <div class="program-budget">💰 7,5 miljarder EUR</div>
+        </div>
+        <div class="program-card">
+          <div class="program-cat">Miljö &amp; Klimat</div>
+          <h3>LIFE</h3>
+          <p style="font-size:14px;color:var(--muted);margin-top:8px;line-height:1.6">Miljöskydd, naturvård och klimatanpassning. Hög beviljandegrad för svenska projekt.</p>
+          <div class="program-budget">💰 5,4 miljarder EUR</div>
+        </div>
+        <div class="program-card">
+          <div class="program-cat">Regional Utveckling</div>
+          <h3>ERUF / ERDF</h3>
+          <p style="font-size:14px;color:var(--muted);margin-top:8px;line-height:1.6">Europas strukturfond för regional konkurrenskraft och innovation. Fördelas via regioner.</p>
+          <div class="program-budget">💰 226 miljarder EUR</div>
+        </div>
+        <div class="program-card">
+          <div class="program-cat">Sociala Fonden</div>
+          <h3>ESF+</h3>
+          <p style="font-size:14px;color:var(--muted);margin-top:8px;line-height:1.6">Sysselsättning, social inkludering och kompetensförsörjning. Primärt för kommuner och arbetsmarknad.</p>
+          <div class="program-budget">💰 99 miljarder EUR</div>
+        </div>
+        <div class="program-card">
+          <div class="program-cat">Infrastruktur</div>
+          <h3>CEF — Fonden för ett sammanlänkat Europa</h3>
+          <p style="font-size:14px;color:var(--muted);margin-top:8px;line-height:1.6">Transport, energi och digitala nätverk. Grön infrastruktur prioriteras 2024–2027.</p>
+          <div class="program-budget">💰 33,7 miljarder EUR</div>
+        </div>
+        <div class="program-card">
+          <div class="program-cat">Gränsöverskridande</div>
+          <h3>Interreg</h3>
+          <p style="font-size:14px;color:var(--muted);margin-top:8px;line-height:1.6">Samarbetsprojekt mellan regioner i olika EU-länder. Sverige deltar i Östersjöprogrammet.</p>
+          <div class="program-budget">💰 8 miljarder EUR</div>
+        </div>
+        <div class="program-card">
+          <div class="program-cat">Klimatinvestering</div>
+          <h3>Innovation Fund</h3>
+          <p style="font-size:14px;color:var(--muted);margin-top:8px;line-height:1.6">Finansierar storskaliga demonstrationsprojekt för grön teknologi och netto-noll industri.</p>
+          <div class="program-budget">💰 40 miljarder EUR</div>
+        </div>
+        <div class="program-card">
+          <div class="program-cat">Kreativa Sektorn</div>
+          <h3>Creative Europe</h3>
+          <p style="font-size:14px;color:var(--muted);margin-top:8px;line-height:1.6">Kultur, media och kreativa industrier. Produktionsstöd, distribution och festivaler.</p>
+          <div class="program-budget">💰 2,4 miljarder EUR</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EU FLAG BANNER -->
+  <section style="padding:0;position:relative;overflow:hidden">
+    <div style="position:relative;height:340px;width:100%">
+      <img
+        src="eu-flag.jpg"
+        alt="EU-flaggan"
+        style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;image-rendering:high-quality"
+        decoding="async"
+      >
+      <!-- EU-blå gradient overlay -->
+      <div style="position:absolute;inset:0;background:linear-gradient(to right,rgba(0,51,153,.85) 0%,rgba(0,51,153,.55) 50%,rgba(0,51,153,.15) 100%)"></div>
+      <div style="position:absolute;inset:0;display:flex;align-items:center">
+        <div class="container" style="padding:0 24px">
+          <p style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.4em;color:#ffd700;margin-bottom:16px">EU-finansiering 2021–2027</p>
+          <h2 style="font-size:clamp(28px,4vw,52px);color:#fff;line-height:1.1;margin-bottom:24px">400+ aktiva program.<br>Vi hittar rätt för er.</h2>
+          <a class="btn btn-white" style="display:inline-flex" href="#verktyg" onclick="showPage('verktyg')">Starta gratis AI-scanner ⚡</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- TJÄNSTER PAGE -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div id="page-tjanster" class="page">
+  <section class="bg-gray">
+    <div class="container" style="text-align:center">
+      <p class="section-label">Tjänster &amp; Pris</p>
+      <h1 style="font-size:clamp(48px,8vw,100px);line-height:.9;margin-bottom:24px">Transparent<br><span style="color:var(--blue)">prissättning.</span></h1>
+      <p style="font-size:18px;color:var(--muted);font-weight:500;max-width:560px;margin:0 auto">Inga dolda kostnader. Inga överraskningar. Ni vet exakt vad ni betalar för.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="grid-3">
+        <!-- Quick Scan -->
+        <div class="pricing-card">
+          <h3>Quick Scan</h3>
+          <div><span class="price">4 900 kr<span class="price-note">engångskostnad</span></span></div>
+          <p style="font-size:14px;color:var(--muted);line-height:1.6;margin:16px 0">2-sidors analys av er projektidé mot aktuella EU-utlysningar. Leverans inom 5 arbetsdagar.</p>
+          <ul class="feature-list">
+            <li><span class="check">✓</span> Skriftlig bedömning av ert projektconcept</li>
+            <li><span class="check">✓</span> Matchning mot 3–5 relevanta program</li>
+            <li><span class="check">✓</span> Rekommenderad strategi och nästa steg</li>
+            <li><span class="check">✓</span> 30-minuters genomgång per video</li>
+          </ul>
+          <button class="pricing-btn pricing-btn-outline" onclick="showPage('kontakt')">Beställ Quick Scan →</button>
+        </div>
+        <!-- Ansökningsskrivning -->
+        <div class="pricing-card popular">
+          <span class="badge-popular">Mest populär</span>
+          <h3>Ansökningsskrivning</h3>
+          <div><span class="price">Från 49 000 kr<span class="price-note">per ansökan</span></span></div>
+          <p style="font-size:14px;color:rgba(255,255,255,.5);line-height:1.6;margin:16px 0">Full ansökan till valfritt EU-program av våra seniora EU-experter med AI-stöd.</p>
+          <ul class="feature-list">
+            <li><span class="check">✓</span> Komplett ansökan enligt EU:s mall</li>
+            <li><span class="check">✓</span> Budgetuppställning och arbetspaket</li>
+            <li><span class="check">✓</span> Intern granskning av fd. EU-utvärderare</li>
+            <li><span class="check">✓</span> Konsortiekoordinering (vid behov)</li>
+            <li><span class="check">✓</span> Obegränsade revideringar till deadline</li>
+            <li><span class="check">✓</span> Post-submission support</li>
+          </ul>
+          <button class="pricing-btn pricing-btn-dark" onclick="showPage('kontakt')">Boka rådgivning →</button>
+        </div>
+        <!-- Post-Award -->
+        <div class="pricing-card">
+          <h3>Post-Award</h3>
+          <div><span class="price">15 000 kr<span class="price-note">per månad</span></span></div>
+          <p style="font-size:14px;color:var(--muted);line-height:1.6;margin:16px 0">Löpande stöd med rapportering, revision och efterlevnad för beviljade EU-projekt.</p>
+          <ul class="feature-list">
+            <li><span class="check">✓</span> Ekonomisk rapportering</li>
+            <li><span class="check">✓</span> Timredovisning och kostnadsuppföljning</li>
+            <li><span class="check">✓</span> Revisionsförberedelse</li>
+            <li><span class="check">✓</span> Slutrapportering</li>
+            <li><span class="check">✓</span> Direkt kontakt med senior rådgivare</li>
+          </ul>
+          <button class="pricing-btn pricing-btn-outline" onclick="showPage('kontakt')">Kontakta oss →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="bg-gray">
+    <div class="container">
+      <h2 style="font-size:clamp(36px,5vw,64px);text-align:center;margin-bottom:56px">Så fungerar det.</h2>
+      <div class="grid-4">
+        <div class="card" style="text-align:center">
+          <div class="card-icon icon-blue" style="margin:0 auto 20px">🔍</div>
+          <span style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:rgba(0,0,0,.2)">01</span>
+          <h4 style="font-size:16px;margin:8px 0 8px">Reality Check</h4>
+          <p style="font-size:13px">Kostnadsfri 15 min bedömning av ert projekts potential.</p>
+        </div>
+        <div class="card" style="text-align:center">
+          <div class="card-icon icon-blue" style="margin:0 auto 20px">📄</div>
+          <span style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:rgba(0,0,0,.2)">02</span>
+          <h4 style="font-size:16px;margin:8px 0 8px">Quick Scan</h4>
+          <p style="font-size:13px">Djupdykning i er idé mot aktuella utlysningar.</p>
+        </div>
+        <div class="card" style="text-align:center">
+          <div class="card-icon icon-blue" style="margin:0 auto 20px">🚀</div>
+          <span style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:rgba(0,0,0,.2)">03</span>
+          <h4 style="font-size:16px;margin:8px 0 8px">Ansökan</h4>
+          <p style="font-size:13px">Full ansökningsskrivning med expertgranskning.</p>
+        </div>
+        <div class="card" style="text-align:center">
+          <div class="card-icon icon-blue" style="margin:0 auto 20px">🏆</div>
+          <span style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:rgba(0,0,0,.2)">04</span>
+          <h4 style="font-size:16px;margin:8px 0 8px">Beviljat</h4>
+          <p style="font-size:13px">Post-award management och rapportering.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-dark" style="padding:80px 24px">
+    <div class="container" style="text-align:center">
+      <h2 style="color:#fff;font-size:clamp(36px,5vw,72px);margin-bottom:16px">Redo att börja?</h2>
+      <p style="color:rgba(255,255,255,.4);font-size:18px;margin-bottom:48px;max-width:480px;margin-left:auto;margin-right:auto">Boka en kostnadsfri Reality Check med en av våra seniora rådgivare.</p>
+      <div class="btn-group">
+        <a class="btn btn-white" href="#kontakt" onclick="showPage('kontakt')">Boka Reality Check →</a>
+        <a class="btn" style="background:transparent;color:#fff;border:2px solid rgba(255,255,255,.2)" href="#verktyg" onclick="showPage('verktyg')">Starta AI-scanner ⚡</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- CASE PAGE -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div id="page-case" class="page">
+  <section class="bg-gray">
+    <div class="container" style="text-align:center">
+      <p class="section-label">Case Studies</p>
+      <h1 style="font-size:clamp(48px,8vw,100px);line-height:.9;margin-bottom:24px">Resultat som<br><span style="color:var(--blue)">talar för sig.</span></h1>
+      <p style="font-size:18px;color:var(--muted);font-weight:500;max-width:560px;margin:0 auto">Verkliga projekt, verkliga siffror. Ingen anonymisering.</p>
+    </div>
+  </section>
+  <section>
+    <div class="container">
+      <div class="grid-3">
+        <div class="case-card">
+          <div class="case-header">
+            <div class="case-tag">Horizon Europe · EIC Accelerator</div>
+            <h3 style="font-size:20px;margin:8px 0">AI Diagnostics AB</h3>
+            <div class="case-amount">35,8 MSEK</div>
+          </div>
+          <div class="case-body">
+            <div class="case-section">
+              <div class="case-section-title">Utmaning</div>
+              <p style="font-size:14px;color:var(--muted);line-height:1.6">MedTech-bolag med AI-driven bilddiagnostik behövde kapital för klinisk studie och CE-märkning utan att späda ut ägarskap.</p>
+            </div>
+            <div class="case-section">
+              <div class="case-section-title">Lösning</div>
+              <p style="font-size:14px;color:var(--muted);line-height:1.6">Bridge identifierade EIC Accelerator som perfekt match. Vi levererade komplett ansökan inkl. pitch video-manus.</p>
+            </div>
+            <div class="case-section">
+              <div class="case-section-title">Resultat</div>
+              <p style="font-size:14px;color:var(--muted);line-height:1.6">Beviljat 2,5M EUR i bidrag + 10M EUR i EIC-fond. Klinisk studie igång Q1 2026.</p>
+            </div>
+            <blockquote class="case-quote">"Bridge förstod vår teknologi och EU:s logik. En kombination vi inte hittat någon annanstans." — CEO, AI Diagnostics AB</blockquote>
+          </div>
+        </div>
+        <div class="case-card">
+          <div class="case-header">
+            <div class="case-tag">Innovation Fund · Large Scale</div>
+            <h3 style="font-size:20px;margin:8px 0">GreenSteel Nordic</h3>
+            <div class="case-amount">95 MSEK</div>
+          </div>
+          <div class="case-body">
+            <div class="case-section">
+              <div class="case-section-title">Utmaning</div>
+              <p style="font-size:14px;color:var(--muted);line-height:1.6">Fossilfri stålproduktion med väte kräver enorma investeringar. Privat kapital räcker inte — EU-stöd var avgörande.</p>
+            </div>
+            <div class="case-section">
+              <div class="case-section-title">Lösning</div>
+              <p style="font-size:14px;color:var(--muted);line-height:1.6">Innovation Fund Large Scale ansökan med full techno-ekonomisk analys. Bridge koordinerade 4 partners.</p>
+            </div>
+            <div class="case-section">
+              <div class="case-section-title">Resultat</div>
+              <p style="font-size:14px;color:var(--muted);line-height:1.6">Beviljat 9,5M EUR. Pilotfabrik driftsatt 2025. Projektet är nu referenscase för EU:s Green Deal.</p>
+            </div>
+            <blockquote class="case-quote">"Utan Bridge hade vi aldrig klarat Innovation Funds krav på finansiell modellering." — CFO, GreenSteel Nordic</blockquote>
+          </div>
+        </div>
+        <div class="case-card">
+          <div class="case-header">
+            <div class="case-tag">ESF+ · Social Inkludering</div>
+            <h3 style="font-size:20px;margin:8px 0">Malmö Kommun</h3>
+            <div class="case-amount">20,1 MSEK</div>
+          </div>
+          <div class="case-body">
+            <div class="case-section">
+              <div class="case-section-title">Utmaning</div>
+              <p style="font-size:14px;color:var(--muted);line-height:1.6">Malmö behövde finansiera ett storskaligt program för arbetsmarknadsintegration utan att öka kommunalskatten.</p>
+            </div>
+            <div class="case-section">
+              <div class="case-section-title">Lösning</div>
+              <p style="font-size:14px;color:var(--muted);line-height:1.6">Bridge identifierade ESF+ som rätt kanal och hjälpte kommunen att bygga ett konsortium med 3 arbetsgivarorganisationer.</p>
+            </div>
+            <div class="case-section">
+              <div class="case-section-title">Resultat</div>
+              <p style="font-size:14px;color:var(--muted);line-height:1.6">Beviljat 2,01M EUR. 450 individer i programmet. Fullskalig utrullning planeras till 2027.</p>
+            </div>
+            <blockquote class="case-quote">"Bridge hanterade hela ansökningsprocessen professionellt. Vi fokuserade på genomförandet." — Projektledare, Malmö Stad</blockquote>
+          </div>
+        </div>
+        <div class="case-card">
+          <div class="case-header">
+            <div class="case-tag">LIFE · Naturvård</div>
+            <h3 style="font-size:20px;margin:8px 0">OceanClean Technologies</h3>
+            <div class="case-amount">23,5 MSEK</div>
+          </div>
+          <div class="case-body">
+            <div class="case-section">
+              <div class="case-section-title">Utmaning</div>
+              <p style="font-size:14px;color:var(--muted);line-height:1.6">Teknologi för plastuppsamling i hav behövde demonstrationsprojekt för att nå marknaden.</p>
+            </div>
+            <div class="case-section">
+              <div class="case-section-title">Lösning</div>
+              <p style="font-size:14px;color:var(--muted);line-height:1.6">LIFE Nature &amp; Biodiversity identifierades. Bridge byggde konsortium med 2 marinbiologiska instituten.</p>
+            </div>
+            <div class="case-section">
+              <div class="case-section-title">Resultat</div>
+              <p style="font-size:14px;color:var(--muted);line-height:1.6">Beviljat 2,35M EUR. Pilotprojekt i Östersjön. Teknologin värderas nu till 85M SEK.</p>
+            </div>
+            <blockquote class="case-quote">"LIFE-ansökan var komplex, men Bridge guidade oss hela vägen." — CTO, OceanClean</blockquote>
+          </div>
+        </div>
+        <div class="case-card">
+          <div class="case-header">
+            <div class="case-tag">Digital Europe · AI &amp; Data</div>
+            <h3 style="font-size:20px;margin:8px 0">Nordic EdTech Group</h3>
+            <div class="case-amount">15,7 MSEK</div>
+          </div>
+          <div class="case-body">
+            <div class="case-section">
+              <div class="case-section-title">Utmaning</div>
+              <p style="font-size:14px;color:var(--muted);line-height:1.6">AI-driven utbildningsplattform vill expandera till 5 europeiska marknader men saknar kapital för lokalisering.</p>
+            </div>
+            <div class="case-section">
+              <div class="case-section-title">Lösning</div>
+              <p style="font-size:14px;color:var(--muted);line-height:1.6">Digital Europe Programme identifierades. Bridge koordinerade konsortium med utbildningsministerier i Polen och Portugal.</p>
+            </div>
+            <div class="case-section">
+              <div class="case-section-title">Resultat</div>
+              <p style="font-size:14px;color:var(--muted);line-height:1.6">Beviljat 1,57M EUR. Lanserad i 3 länder Q3 2025. ARR ökade 340% på 18 månader.</p>
+            </div>
+            <blockquote class="case-quote">"Bridge hjälpte oss förstå EU:s logik och hur man positionerar en EdTech-lösning rätt." — CEO, Nordic EdTech</blockquote>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- VERKTYG PAGE (with Matcher) -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div id="page-verktyg" class="page">
+  <section class="bg-gray">
+    <div class="container" style="text-align:center">
+      <p class="section-label">AI-verktyg</p>
+      <h1 style="font-size:clamp(48px,8vw,100px);line-height:.9;margin-bottom:24px">EU-Stöd<br><span style="color:var(--blue)">Scanner.</span></h1>
+      <p style="font-size:18px;color:var(--muted);font-weight:500;max-width:560px;margin:0 auto 48px">Svara på 5 frågor och få en personlig matchning mot EU:s 400+ finansieringsprogram.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="matcher" id="matcher">
+        <div class="progress"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <div id="matcherContent"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-gray">
+    <div class="container">
+      <h2 style="font-size:clamp(36px,5vw,64px);text-align:center;margin-bottom:48px">Fler verktyg.</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-icon icon-purple">✅</div>
+          <h3>Ansökningschecklista</h3>
+          <p>Säkerställ att ni har allt på plats innan er ansökan skickas in. 47-punkts kontrollista.</p>
+          <span class="card-link" style="cursor:pointer" onclick="showChecklist()">Öppna →</span>
+        </div>
+        <div class="card">
+          <div class="card-icon icon-green">📊</div>
+          <h3>Budgetkalkylator</h3>
+          <p>Beräkna hur mycket stöd ni kan få baserat på projekttyp och totala kostnader.</p>
+          <span class="card-link" style="cursor:pointer" onclick="showCalculator()">Öppna →</span>
+        </div>
+        <div class="card">
+          <div class="card-icon icon-amber">📋</div>
+          <h3>7-stegsprocess</h3>
+          <p>Vår beprövade metodik från idé till beviljat bidrag. Steg-för-steg guide.</p>
+          <span class="card-link" style="cursor:pointer">Öppna →</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY4 CAROUSEL -->
+  <section class="g4-section">
+    <div class="g4-header">
+      <div class="g4-header-left">
+        <h2>Lyckade ansökningar.</h2>
+        <p>Verkliga projekt, verkliga siffror. Se hur svenska företag och organisationer har säkrat EU-finansiering med vår hjälp.</p>
+      </div>
+      <div class="g4-nav">
+        <button class="g4-btn" id="g4-prev" disabled>&#8592;</button>
+        <button class="g4-btn" id="g4-next">&#8594;</button>
+      </div>
+    </div>
+    <div class="g4-track" id="g4-track">
+      <div class="g4-item">
+        <a class="g4-card" onclick="showPage('case')">
+          <img class="g4-img" src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&q=80" alt="AI Diagnostics">
+          <div class="g4-grad"></div>
+          <div class="g4-content">
+            <div class="g4-tag">EIC Accelerator · Horizon Europe</div>
+            <div class="g4-title">AI Diagnostics AB</div>
+            <div class="g4-desc">MedTech-bolag säkrade 35,8 MSEK för AI-driven bilddiagnostik och klinisk studie utan utspädning av ägarskap.</div>
+            <div class="g4-read">Läs mer <span>&#8594;</span></div>
+          </div>
+        </a>
+      </div>
+      <div class="g4-item">
+        <a class="g4-card" onclick="showPage('case')">
+          <img class="g4-img" src="https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=800&q=80" alt="GreenSteel">
+          <div class="g4-grad"></div>
+          <div class="g4-content">
+            <div class="g4-tag">Innovation Fund · Large Scale</div>
+            <div class="g4-title">GreenSteel Nordic</div>
+            <div class="g4-desc">Stålproducent fick 220 MSEK för fossilfri produktion och minskade koldioxidutsläpp med 85% i pilotanläggning.</div>
+            <div class="g4-read">Läs mer <span>&#8594;</span></div>
+          </div>
+        </a>
+      </div>
+      <div class="g4-item">
+        <a class="g4-card" onclick="showPage('case')">
+          <img class="g4-img" src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=800&q=80" alt="CityTech">
+          <div class="g4-grad"></div>
+          <div class="g4-content">
+            <div class="g4-tag">Digital Europe · AI Office</div>
+            <div class="g4-title">CityTech Stockholm</div>
+            <div class="g4-desc">Kommunalt bolag fick 18 MSEK för AI-driven trafikoptimering som reducerade kötider med 31% i innerstaden.</div>
+            <div class="g4-read">Läs mer <span>&#8594;</span></div>
+          </div>
+        </a>
+      </div>
+      <div class="g4-item">
+        <a class="g4-card" onclick="showPage('case')">
+          <img class="g4-img" src="https://images.unsplash.com/photo-1501854140801-50d01698950b?w=800&q=80" alt="Nordic Climate">
+          <div class="g4-grad"></div>
+          <div class="g4-content">
+            <div class="g4-tag">LIFE Programme · Climate Action</div>
+            <div class="g4-title">Nordic Climate Solutions</div>
+            <div class="g4-desc">Miljöteknikbolag säkrade 45 MSEK för koldioxidinfångning i skogsindustrin — Europas första kommersiella installation.</div>
+            <div class="g4-read">Läs mer <span>&#8594;</span></div>
+          </div>
+        </a>
+      </div>
+      <div class="g4-item">
+        <a class="g4-card" onclick="showPage('case')">
+          <img class="g4-img" src="https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=800&q=80" alt="BioMed">
+          <div class="g4-grad"></div>
+          <div class="g4-content">
+            <div class="g4-tag">Horizon Europe · Health Cluster</div>
+            <div class="g4-title">BioMed Uppsala AB</div>
+            <div class="g4-desc">Biotech-startup fick 28 MSEK för mRNA-baserad cancerterapi i samarbete med Karolinska Institutet och tre EU-partners.</div>
+            <div class="g4-read">Läs mer <span>&#8594;</span></div>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="g4-dots" id="g4-dots">
+      <button class="g4-dot active"></button>
+      <button class="g4-dot"></button>
+      <button class="g4-dot"></button>
+      <button class="g4-dot"></button>
+      <button class="g4-dot"></button>
+    </div>
+  </section>
+
+  <!-- Checklist modal-style inline section -->
+  <section id="checklistSection" style="display:none;background:var(--gray)">
+    <div class="container" style="max-width:700px">
+      <h2 style="font-size:40px;margin-bottom:32px">Ansökningschecklista</h2>
+      <div id="checklistItems"></div>
+      <button class="btn btn-black" style="margin-top:32px" onclick="document.getElementById('checklistSection').style.display='none'">Stäng</button>
+    </div>
+  </section>
+
+  <!-- Calculator inline section -->
+  <section id="calculatorSection" style="display:none">
+    <div class="container" style="max-width:600px">
+      <h2 style="font-size:40px;margin-bottom:32px">Budgetkalkylator</h2>
+      <div class="contact-form">
+        <div class="form-group">
+          <label>Projekttyp</label>
+          <select id="projType" onchange="calcBudget()">
+            <option value="0.7">Forskning &amp; Innovation</option>
+            <option value="0.5">Demonstration / Pilot</option>
+            <option value="0.35">Marknadsintroduktion</option>
+            <option value="0.85">Social inkludering (ESF+)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Total projektkostnad (SEK)</label>
+          <input type="number" id="projCost" placeholder="ex. 10000000" oninput="calcBudget()">
+        </div>
+        <div id="calcResult" style="background:#fff;border-radius:24px;padding:32px;margin-top:24px;display:none">
+          <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);margin-bottom:8px">Uppskattat EU-stöd</p>
+          <p style="font-family:'Manrope',sans-serif;font-size:48px;font-weight:900;color:var(--blue)" id="calcAmount">—</p>
+          <p style="font-size:13px;color:var(--muted);margin-top:8px">Baserat på programspecifik stödnivå. Kontakta oss för exakt bedömning.</p>
+        </div>
+      </div>
+      <button class="btn btn-black" style="margin-top:32px" onclick="document.getElementById('calculatorSection').style.display='none'">Stäng</button>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- RESULTAT PAGE -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div id="page-resultat" class="page">
+  <section class="bg-gray">
+    <div class="container" style="text-align:center">
+      <p class="section-label">Transparenta Siffror</p>
+      <h1 style="font-size:clamp(48px,8vw,100px);line-height:.9;margin-bottom:24px">Bevisad<br><span style="color:var(--blue)">track record.</span></h1>
+      <p style="font-size:18px;color:var(--muted);font-weight:500;max-width:560px;margin:0 auto">Vi publicerar våra siffror. Ingen annan svensk EU-konsult gör det.</p>
+    </div>
+  </section>
+  <section>
+    <div class="container">
+      <div class="grid-4" style="margin-bottom:64px">
+        <div style="background:var(--gray);border-radius:40px;padding:40px;text-align:center">
+          <p style="font-family:'Manrope',sans-serif;font-size:52px;font-weight:900;color:var(--dark)">842M</p>
+          <p style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:var(--muted);margin-top:8px">SEK Totalt Säkrat</p>
+        </div>
+        <div style="background:var(--gray);border-radius:40px;padding:40px;text-align:center">
+          <p style="font-family:'Manrope',sans-serif;font-size:52px;font-weight:900;color:var(--dark)">68%</p>
+          <p style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:var(--muted);margin-top:8px">Beviljandegrad</p>
+        </div>
+        <div style="background:var(--gray);border-radius:40px;padding:40px;text-align:center">
+          <p style="font-family:'Manrope',sans-serif;font-size:52px;font-weight:900;color:var(--dark)">127+</p>
+          <p style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:var(--muted);margin-top:8px">Genomförda Projekt</p>
+        </div>
+        <div style="background:var(--gray);border-radius:40px;padding:40px;text-align:center">
+          <p style="font-family:'Manrope',sans-serif;font-size:52px;font-weight:900;color:var(--dark)">340+</p>
+          <p style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.3em;color:var(--muted);margin-top:8px">Nätverkspartners</p>
+        </div>
+      </div>
+
+      <h2 style="font-size:clamp(32px,4vw,52px);margin-bottom:32px">Beviljandegrader per program</h2>
+      <div style="background:#fff;border:1px solid #e8ecf0;border-radius:32px;overflow:hidden">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>Program</th>
+              <th>Bridge beviljandegrad</th>
+              <th>EU-genomsnitt</th>
+              <th>Överprestans</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Horizon Europe</strong></td><td class="rate-high">78%</td><td class="rate-avg">17%</td><td class="rate-high">+61 pp</td></tr>
+            <tr><td><strong>EIC Accelerator</strong></td><td class="rate-high">61%</td><td class="rate-avg">5%</td><td class="rate-high">+56 pp</td></tr>
+            <tr><td><strong>Eurostars</strong></td><td class="rate-high">77%</td><td class="rate-avg">35%</td><td class="rate-high">+42 pp</td></tr>
+            <tr><td><strong>LIFE</strong></td><td class="rate-high">67%</td><td class="rate-avg">25%</td><td class="rate-high">+42 pp</td></tr>
+            <tr><td><strong>Vinnova</strong></td><td class="rate-high">82%</td><td class="rate-avg">30%</td><td class="rate-high">+52 pp</td></tr>
+            <tr><td><strong>Digital Europe</strong></td><td class="rate-high">67%</td><td class="rate-avg">20%</td><td class="rate-high">+47 pp</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 style="font-size:clamp(32px,4vw,52px);margin:64px 0 32px">Senaste beviljade projekt</h2>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div style="background:var(--gray);border-radius:24px;padding:24px 32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
+          <div>
+            <h4>GreenSteel Nordic — Innovation Fund</h4>
+            <p style="font-size:13px;color:var(--muted);margin-top:4px">Fossilfri stålproduktion · Beviljat mars 2025</p>
+          </div>
+          <span style="font-family:'Manrope',sans-serif;font-size:24px;font-weight:900;color:var(--dark)">95 MSEK</span>
+        </div>
+        <div style="background:var(--gray);border-radius:24px;padding:24px 32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
+          <div>
+            <h4>AI Diagnostics AB — EIC Accelerator</h4>
+            <p style="font-size:13px;color:var(--muted);margin-top:4px">MedTech AI · Beviljat januari 2025</p>
+          </div>
+          <span style="font-family:'Manrope',sans-serif;font-size:24px;font-weight:900;color:var(--dark)">35,8 MSEK</span>
+        </div>
+        <div style="background:var(--gray);border-radius:24px;padding:24px 32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
+          <div>
+            <h4>Malmö Kommun — ESF+</h4>
+            <p style="font-size:13px;color:var(--muted);margin-top:4px">Arbetsmarknadsintegration · Beviljat november 2024</p>
+          </div>
+          <span style="font-family:'Manrope',sans-serif;font-size:24px;font-weight:900;color:var(--dark)">20,1 MSEK</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- TEAM PAGE -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div id="page-team" class="page">
+  <section class="bg-gray">
+    <div class="container" style="text-align:center">
+      <p class="section-label">Teamet</p>
+      <h1 style="font-size:clamp(48px,8vw,100px);line-height:.9;margin-bottom:24px">Senior expertis.<br><span style="color:var(--blue)">AI-förstärkt.</span></h1>
+      <p style="font-size:18px;color:var(--muted);font-weight:500;max-width:560px;margin:0 auto">Vårt team kombinerar decennier av EU-erfarenhet med den senaste AI-tekniken.</p>
+    </div>
+  </section>
+  <section>
+    <div class="container">
+      <div class="grid-4">
+        <div class="team-card">
+          <div class="avatar avatar-blue">EL</div>
+          <div class="team-role">CEO &amp; Grundare</div>
+          <h3 style="font-size:20px">Erik Lindberg</h3>
+          <div class="team-years">15 år erfarenhet</div>
+          <p class="team-bio">Fd. enhetschef på Vinnova. Har personligen lett 80+ EU-ansökningar med 74% beviljandegrad. Specialist på Horizon Europe och EIC.</p>
+        </div>
+        <div class="team-card">
+          <div class="avatar avatar-teal">MA</div>
+          <div class="team-role">Senior Rådgivare</div>
+          <h3 style="font-size:20px">Maria Andersson</h3>
+          <div class="team-years">18 år erfarenhet</div>
+          <p class="team-bio">Fd. Europakommissionen, DG Research. Har granskat 200+ ansökningar som utvärderare. Inblick i vad som verkligen beviljas.</p>
+        </div>
+        <div class="team-card">
+          <div class="avatar avatar-purple">JB</div>
+          <div class="team-role">AI Lead</div>
+          <h3 style="font-size:20px">Jonas Bergström</h3>
+          <div class="team-years">PhD KTH</div>
+          <p class="team-bio">Doktor i maskininlärning från KTH. Byggde vår EU-Stöd Scanner och tränade modellen på 50 000+ EU-ansökningar.</p>
+        </div>
+        <div class="team-card">
+          <div class="avatar avatar-orange">SE</div>
+          <div class="team-role">Projektledare</div>
+          <h3 style="font-size:20px">Sofia Ekström</h3>
+          <div class="team-years">Certifierad EU-PM</div>
+          <p class="team-bio">PMP-certifierad projektledare med specialisering på EU-projektledning. 0% audit-anmärkningar på 32 genomförda projekt.</p>
+        </div>
+      </div>
+
+      <div style="background:var(--gray);border-radius:40px;padding:64px;margin-top:64px">
+        <div class="grid-4" style="gap:32px">
+          <div style="text-align:center">
+            <p style="font-family:'Manrope',sans-serif;font-size:48px;font-weight:900;color:var(--dark)">50+</p>
+            <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.25em;color:var(--muted);margin-top:8px">Års kombinerad erfarenhet</p>
+          </div>
+          <div style="text-align:center">
+            <p style="font-family:'Manrope',sans-serif;font-size:48px;font-weight:900;color:var(--dark)">15+</p>
+            <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.25em;color:var(--muted);margin-top:8px">EU-länder i nätverket</p>
+          </div>
+          <div style="text-align:center">
+            <p style="font-family:'Manrope',sans-serif;font-size:48px;font-weight:900;color:var(--dark)">3</p>
+            <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.25em;color:var(--muted);margin-top:8px">Fd. EU-kommissionärer i nätverket</p>
+          </div>
+          <div style="text-align:center">
+            <p style="font-family:'Manrope',sans-serif;font-size:48px;font-weight:900;color:var(--dark)">68%</p>
+            <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.25em;color:var(--muted);margin-top:8px">Genomsnittlig beviljandegrad</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- KONTAKT PAGE -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div id="page-kontakt" class="page">
+  <section class="bg-gray">
+    <div class="container" style="text-align:center">
+      <p class="section-label">Kontakt</p>
+      <h1 style="font-size:clamp(48px,8vw,100px);line-height:.9;margin-bottom:24px">Låt oss<br><span style="color:var(--blue)">prata.</span></h1>
+      <p style="font-size:18px;color:var(--muted);font-weight:500;max-width:480px;margin:0 auto">Kostnadsfri Reality Check. Inga säljsnack, bara ärlighet om ert projekts potential.</p>
+    </div>
+  </section>
+  <section>
+    <div class="container">
+      <div class="grid-2" style="gap:40px">
+        <div>
+          <form class="contact-form" id="contactForm" onsubmit="event.preventDefault(); sendForm();">
+            <h3 style="font-size:24px;margin-bottom:28px">Skicka ett meddelande</h3>
+            <div class="form-row">
+              <div class="form-group"><label>Namn</label><input type="text" name="name" placeholder="Ert namn" required></div>
+              <div class="form-group"><label>E-post</label><input type="email" name="email" placeholder="er@email.se" required></div>
+            </div>
+            <div class="form-group"><label>Organisation</label><input type="text" name="organization" placeholder="Företag / Kommun" required></div>
+            <div class="form-group"><label>Meddelande</label><textarea name="message" placeholder="Berätta om ert projekt..." required></textarea></div>
+            <button type="submit" class="btn btn-black" style="width:100%;justify-content:center">Skicka meddelande →</button>
+          </form>
+        </div>
+        <div>
+          <div class="contact-info">
+            <div class="contact-item">
+              <div class="contact-item-label">E-post</div>
+              <div class="contact-item-value">info@bridgetogrants.se</div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-item-label">Telefon</div>
+              <div class="contact-item-value">+46 70 000 00 00</div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-item-label">Kontor</div>
+              <div class="contact-item-value">Stockholm, Sverige</div>
+            </div>
+            <div class="contact-item">
+              <div class="contact-item-label">Svarstid</div>
+              <div class="contact-item-value">Inom 24 timmar</div>
+            </div>
+          </div>
+          <div class="booking-card" style="margin-top:24px">
+            <h4>Boka Reality Check</h4>
+            <p>15-minuters kostnadsfri genomgång av ert projekts EU-potential med en senior rådgivare.</p>
+            <button class="btn btn-white" onclick="document.getElementById('boka').scrollIntoView({behavior:'smooth'})">Boka tid →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── BOKNINGSKALENDER ── -->
+  <section id="boka" style="background:var(--gray);padding:80px 24px">
+    <div class="container">
+      <p class="section-label blue" style="text-align:center">Boka möte</p>
+      <h2 style="font-size:clamp(28px,4vw,52px);text-align:center;margin-bottom:12px">Välj en tid som passar</h2>
+      <p style="text-align:center;color:var(--muted);font-size:16px;margin-bottom:48px">15 minuter · Kostnadsfritt · Ingen förpliktelse</p>
+
+      <div class="booking-widget">
+        <!-- Steg-indikator -->
+        <div class="bk-steps">
+          <div class="bk-step active" id="bk-step-1"><div class="bk-step-num">1</div><span>Datum</span></div>
+          <div class="bk-step-line"></div>
+          <div class="bk-step" id="bk-step-2"><div class="bk-step-num">2</div><span>Tid</span></div>
+          <div class="bk-step-line"></div>
+          <div class="bk-step" id="bk-step-3"><div class="bk-step-num">3</div><span>Dina uppgifter</span></div>
+        </div>
+
+        <!-- Panel 1: Kalender -->
+        <div id="bk-panel-1">
+          <div class="bk-cal-header">
+            <button class="bk-cal-nav" onclick="bkPrev()">‹</button>
+            <span class="bk-cal-title" id="bk-cal-label"></span>
+            <button class="bk-cal-nav" onclick="bkNext()">›</button>
+          </div>
+          <div class="bk-wd-row">
+            <div class="bk-wd">Mån</div><div class="bk-wd">Tis</div><div class="bk-wd">Ons</div>
+            <div class="bk-wd">Tor</div><div class="bk-wd">Fre</div>
+            <div class="bk-wd" style="color:#f87171">Lör</div><div class="bk-wd" style="color:#f87171">Sön</div>
+          </div>
+          <div class="bk-days" id="bk-days"></div>
+        </div>
+
+        <!-- Panel 2: Tider -->
+        <div id="bk-panel-2" style="display:none">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+            <button class="bk-back" onclick="bkGoStep(1)">← Tillbaka</button>
+            <span style="font-size:16px;font-weight:800;font-family:'Manrope',sans-serif" id="bk-date-lbl"></span>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em;font-weight:700">Tillgängliga tider (Stockholm)</p>
+          <div class="bk-time-grid" id="bk-time-grid"></div>
+        </div>
+
+        <!-- Panel 3: Formulär -->
+        <div id="bk-panel-3" style="display:none">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:24px;flex-wrap:wrap">
+            <button class="bk-back" onclick="bkGoStep(2)">← Tillbaka</button>
+            <div class="bk-summary-pill">📅 <span id="bk-summary"></span></div>
+          </div>
+          <form onsubmit="bkSubmit(event)">
+            <div class="bk-form-grid">
+              <div class="bk-f"><label>Förnamn *</label><input type="text" id="bk-fname" placeholder="Anna" required></div>
+              <div class="bk-f"><label>Efternamn *</label><input type="text" id="bk-lname" placeholder="Lindgren" required></div>
+              <div class="bk-f"><label>E-post *</label><input type="email" id="bk-email" placeholder="anna@foretag.se" required></div>
+              <div class="bk-f"><label>Telefon</label><input type="tel" id="bk-phone" placeholder="+46 70 000 00 00"></div>
+              <div class="bk-f full"><label>Organisation</label><input type="text" id="bk-org" placeholder="Företag / Myndighet / Kommun"></div>
+              <div class="bk-f full">
+                <label>Vad gäller mötet? *</label>
+                <select id="bk-topic" required>
+                  <option value="">Välj ämne...</option>
+                  <option>Horizon Europe – forskning &amp; innovation</option>
+                  <option>Innovation Fund – grön teknologi</option>
+                  <option>Digital Europe – AI &amp; digitalisering</option>
+                  <option>LIFE – miljö &amp; klimat</option>
+                  <option>ESF+ – social inkludering</option>
+                  <option>ERUF – regional utveckling</option>
+                  <option>Annat / vet ej ännu</option>
+                </select>
+              </div>
+              <div class="bk-f full"><label>Berätta kort om ert projekt</label><textarea id="bk-desc" placeholder="Vad ni gör, var ni befinner er i processen och vad ni söker hjälp med..."></textarea></div>
+            </div>
+            <button type="submit" class="btn btn-black" style="width:100%;justify-content:center;height:52px;font-size:15px">Bekräfta bokning →</button>
+          </form>
+        </div>
+
+        <!-- Panel 4: Bekräftelse -->
+        <div id="bk-panel-4" style="display:none">
+          <div class="bk-confirm">
+            <div class="bk-confirm-icon">✓</div>
+            <h3 style="font-size:26px;margin-bottom:12px">Bokning bekräftad!</h3>
+            <p style="color:var(--muted);margin-bottom:8px">Vi ses <strong id="bk-conf-time"></strong></p>
+            <p style="color:var(--muted);font-size:14px">En kalenderinbjudan skickas till <strong id="bk-conf-email"></strong> inom kort.</p>
+            <button class="btn btn-black" style="margin-top:32px" onclick="bkReset()">Boka nytt möte</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!-- FOOTER (on all pages) -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-inner">
+    <div class="newsletter-box" style="margin-bottom:64px">
+      <div>
+        <h3 style="font-size:clamp(20px,2.5vw,28px);font-weight:900;font-family:'Manrope',sans-serif;margin-bottom:6px">EU-intelligence varje vecka.</h3>
+        <p style="font-size:13px;color:rgba(255,255,255,.3)">Deadlines, nya utlysningar och tips. Ingen spam.</p>
+      </div>
+      <div class="newsletter-input-row">
+        <input class="nl-input" type="email" placeholder="din@email.se" id="nlEmail">
+        <button class="nl-btn" onclick="subscribeNewsletter()">Prenumerera →</button>
+      </div>
+    </div>
+
+    <div class="footer-grid">
+      <div>
+        <a class="footer-brand" href="#home" onclick="showPage('home')">BridgeToGrants</a>
+        <p class="footer-tagline">Sveriges ledande EU-finansieringsbyrå. Seniora experter + AI.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Tjänster</h4>
+        <ul>
+          <li><a href="#tjanster" onclick="showPage('tjanster')">Quick Scan</a></li>
+          <li><a href="#tjanster" onclick="showPage('tjanster')">Ansökningsskrivning</a></li>
+          <li><a href="#tjanster" onclick="showPage('tjanster')">Post-Award</a></li>
+          <li><a href="#verktyg" onclick="showPage('verktyg')">EU-Stöd Scanner</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Program</h4>
+        <ul>
+          <li><a href="#program" onclick="showPage('program')">Horizon Europe</a></li>
+          <li><a href="#program" onclick="showPage('program')">Digital Europe</a></li>
+          <li><a href="#program" onclick="showPage('program')">LIFE</a></li>
+          <li><a href="#program" onclick="showPage('program')">Alla program</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resurser</h4>
+        <ul>
+          <li><a href="#case" onclick="showPage('case')">Case Studies</a></li>
+          <li><a href="#resultat" onclick="showPage('resultat')">Resultat</a></li>
+          <li><a href="#team" onclick="showPage('team')">Team</a></li>
+          <li><a href="#kontakt" onclick="showPage('kontakt')">Kontakt</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 BridgeToGrants. Alla rättigheter förbehållna.</p>
+      <div class="footer-legal">
+        <a href="#">Integritetspolicy</a>
+        <a href="#">Villkor</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- CHATBOT -->
+<div class="chat-widget">
+  <div class="chat-box" id="chatBox">
+    <div class="chat-header">
+      <h4>💬 Bridge AI-assistent</h4>
+      <button class="chat-close" onclick="toggleChat()">✕</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg msg-bot">Hej! Jag är Bridge AI-assistent. Hur kan jag hjälpa er med EU-finansiering?</div>
+    </div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chatInput" type="text" placeholder="Skriv en fråga..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" onclick="sendChat()">Skicka</button>
+    </div>
+  </div>
+  <button class="chat-toggle" onclick="toggleChat()">💬</button>
+</div>
+
+<!-- COOKIE BANNER -->
+<div class="cookie-banner" id="cookieBanner">
+  <p>Vi använder cookies för att förbättra er upplevelse och analysera trafiken på vår webbplats. Läs mer i vår <a href="#" style="color:rgba(255,255,255,.6);text-decoration:underline">integritetspolicy</a>.</p>
+  <div class="cookie-actions">
+    <button class="cookie-accept" onclick="acceptCookies()">Acceptera</button>
+    <button class="cookie-decline" onclick="declineCookies()">Avböj</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── PAGE NAVIGATION ───
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('page-' + id);
+  if (target) target.classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+  initFadeIn();
+  if (id === 'verktyg') initMatcher();
+}
+
+// ─── HAMBURGER ───
+function toggleMenu() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+  document.body.style.overflow = document.getElementById('mobileMenu').classList.contains('open') ? 'hidden' : '';
+}
+
+// ─── DESKTOP DROPDOWNS ───
+function closeAllDropdowns() {
+  document.querySelectorAll('.nav-trigger').forEach(t => t.classList.remove('open'));
+  document.querySelectorAll('.dropdown').forEach(d => d.classList.remove('show'));
+  document.getElementById('nav-backdrop').classList.remove('show');
+}
+
+function toggleDropdown(btn) {
+  const isOpen = btn.classList.contains('open');
+  closeAllDropdowns();
+  if (!isOpen) {
+    btn.classList.add('open');
+    btn.nextElementSibling.classList.add('show');
+    document.getElementById('nav-backdrop').classList.add('show');
+  }
+}
+
+// Close dropdowns when clicking outside
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.nav-item') && !e.target.closest('#nav-backdrop')) {
+    closeAllDropdowns();
+  }
+});
+
+// ─── SEARCH ───
+function toggleSearch(open) {
+  const overlay = document.getElementById('search-overlay');
+  const backdrop = document.getElementById('nav-backdrop');
+  if (open) {
+    closeAllDropdowns();
+    overlay.classList.add('show');
+    backdrop.classList.add('show');
+    setTimeout(() => document.getElementById('searchInput').focus(), 50);
+  } else {
+    overlay.classList.remove('show');
+    backdrop.classList.remove('show');
+    document.getElementById('searchInput').value = '';
+  }
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    toggleSearch(false);
+    closeAllDropdowns();
+  }
+});
+
+// ─── MOBILE ACCORDION ───
+function toggleMobileSection(btn) {
+  const sub = btn.nextElementSibling;
+  const isOpen = sub.classList.contains('open');
+  // close all
+  document.querySelectorAll('.mobile-sub-items').forEach(s => s.classList.remove('open'));
+  document.querySelectorAll('.mobile-section-trigger').forEach(b => b.classList.remove('open'));
+  if (!isOpen) {
+    sub.classList.add('open');
+    btn.classList.add('open');
+  }
+}
+
+// ─── FADE IN ON SCROLL ───
+function initFadeIn() {
+  const els = document.querySelectorAll('.fade-in');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible') });
+  }, {threshold: 0.1});
+  els.forEach(el => io.observe(el));
+}
+document.addEventListener('DOMContentLoaded', initFadeIn);
+
+// ─── COOKIE BANNER ───
+setTimeout(() => {
+  if (!localStorage.getItem('cookiesAccepted')) {
+    document.getElementById('cookieBanner').classList.add('show');
+  }
+}, 1500);
+function acceptCookies() {
+  localStorage.setItem('cookiesAccepted', 'accepted');
+  document.getElementById('cookieBanner').classList.remove('show');
+}
+function declineCookies() {
+  localStorage.setItem('cookiesAccepted', 'declined');
+  document.getElementById('cookieBanner').classList.remove('show');
+}
+
+// ─── TOAST ───
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ─── CHATBOT ───
+const chatAnswers = {
+  'pris': 'Våra priser börjar på 4 900 kr för en Quick Scan. Full ansökan från 49 000 kr. Se vår prissida för detaljer.',
+  'horizon': 'Horizon Europe är EU:s största FoU-program med 95,5 miljarder EUR. Vi har 78% beviljandegrad i programmet.',
+  'ansök': 'Processen börjar med en gratis Reality Check. Sedan Quick Scan, sedan full ansökan. Boka via kontaktsidan!',
+  'tid': 'En Quick Scan tar 5 arbetsdagar. En fullständig ansökan 4–8 veckor beroende på program.',
+  'eic': 'EIC Accelerator riktar sig till deep tech-bolag. Max 2,5M EUR bidrag + möjligt equity. Vi har 61% beviljandegrad.',
+};
+
+function toggleChat() {
+  document.getElementById('chatBox').classList.toggle('open');
+}
+
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  addChatMsg(msg, 'user');
+  input.value = '';
+  setTimeout(() => {
+    const low = msg.toLowerCase();
+    let resp = 'Tack för din fråga! Kontakta oss på info@bridgetogrants.se så hjälper en av våra experter er.';
+    for (const [key, val] of Object.entries(chatAnswers)) {
+      if (low.includes(key)) { resp = val; break; }
+    }
+    addChatMsg(resp, 'bot');
+  }, 600);
+}
+
+function addChatMsg(text, type) {
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg msg-' + type;
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+// ─── CONTACT FORM ───
+async function sendForm() {
+  const form = document.getElementById('contactForm');
+  const formData = new FormData(form);
+  const data = Object.fromEntries(formData.entries());
+
+  try {
+    const response = await fetch('https://formspree.io/f/PLACEHOLDER_ID', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify(data)
+    });
+
+    if (response.ok) {
+      showToast('✓ Tack! Vi återkommer inom 24 timmar.');
+      form.reset();
+    } else {
+      showToast('Något gick fel. Försök igen eller kontakta oss via e-post.');
+    }
+  } catch (error) {
+    showToast('Kunde inte skicka meddelandet. Kontrollera din anslutning.');
+  }
+}
+
+// ─── NEWSLETTER ───
+function subscribeNewsletter() {
+  const email = document.getElementById('nlEmail').value;
+  if (!email) { showToast('Ange din e-postadress.'); return; }
+  showToast('✓ Tack! Du prenumererar nu på EU-intelligence.');
+  document.getElementById('nlEmail').value = '';
+}
+
+// ─── CALCULATOR ───
+function showCalculator() {
+  document.getElementById('calculatorSection').style.display = 'block';
+  document.getElementById('calculatorSection').scrollIntoView({behavior:'smooth'});
+}
+function calcBudget() {
+  const rate = parseFloat(document.getElementById('projType').value);
+  const cost = parseFloat(document.getElementById('projCost').value);
+  const result = document.getElementById('calcResult');
+  const amount = document.getElementById('calcAmount');
+  if (!cost || isNaN(cost)) { result.style.display = 'none'; return; }
+  result.style.display = 'block';
+  const val = Math.round(cost * rate);
+  amount.textContent = val.toLocaleString('sv-SE') + ' SEK';
+}
+
+// ─── CHECKLIST ───
+function showChecklist() {
+  const section = document.getElementById('checklistSection');
+  section.style.display = 'block';
+  const items = [
+    'Projektbeskrivning (max 10 sidor)',
+    'Tydlig innovation och nyhet beskriven',
+    'Europeiskt mervärde argumenterat',
+    'Konsortium med rätt kompetenser',
+    'Budget specificerad per arbetspaket',
+    'Matchningsfondfinansiering bekräftad',
+    'Juridisk person registrerad i EU-portalen',
+    'DUNS-nummer / PIC-nummer aktivt',
+    'Etisk självbedömning genomförd',
+    'Jämställdhetsperspektiv inkluderat',
+    'Datahanterings- och IP-plan på plats',
+    'Spridningsplan (Dissemination) skriven',
+    'Riskanalys med motåtgärder',
+    'Milstolpar och leverabler definierade',
+    'Tidsplan med Gantt-schema',
+    'CV för nyckelforskare/personal',
+    'Letters of Intent från partners',
+    'Finansiella rapporter (3 år) tillgängliga',
+    'Bankuppgifter registrerade i Funding & Tenders',
+    'Undertecknade konsortiumavtal (vid behov)',
+  ];
+  const el = document.getElementById('checklistItems');
+  el.innerHTML = items.map((item, i) => `
+    <div style="display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid #e8ecf0">
+      <input type="checkbox" id="chk${i}" style="width:18px;height:18px;accent-color:var(--blue);cursor:pointer">
+      <label for="chk${i}" style="font-size:14px;cursor:pointer">${item}</label>
+    </div>
+  `).join('');
+  section.scrollIntoView({behavior:'smooth'});
+}
+
+// ─── AI MATCHER ───
+const questions = [
+  {
+    q: 'Vad är ni för typ av organisation?',
+    opts: ['Startup / Scale-up', 'Etablerat företag (SME)', 'Stor organisation (>250 anst.)', 'Kommun / Region', 'Universitet / Forskningsinstitut'],
+  },
+  {
+    q: 'Inom vilket område arbetar ni primärt?',
+    opts: ['Klimat &amp; Hållbarhet', 'Digital teknik / AI', 'Hälsa &amp; Life Sciences', 'Industri &amp; Produktion', 'Social inkludering'],
+  },
+  {
+    q: 'I vilken fas är ert projekt?',
+    opts: ['Tidig idé (TRL 1-3)', 'Proof of Concept (TRL 4-5)', 'Demonstration / Pilot (TRL 6-7)', 'Nära marknad (TRL 8-9)', 'Full kommersialisering'],
+  },
+  {
+    q: 'Vad är ert primära syfte med EU-stöd?',
+    opts: ['Forskning och utveckling', 'Demonstration av ny teknik', 'Marknadslansering i Europa', 'Kapacitetsuppbyggnad', 'Infrastruktur'],
+  },
+  {
+    q: 'Vilken ungefärlig budget tänker ni?',
+    opts: ['Under 5 MSEK', '5–20 MSEK', '20–100 MSEK', 'Över 100 MSEK'],
+  },
+];
+
+const programMatches = {
+  'Startup / Scale-up': ['EIC Accelerator', 'Horizon Europe', 'Eurostars'],
+  'Etablerat företag (SME)': ['Horizon Europe', 'Eurostars', 'Innovation Fund'],
+  'Stor organisation (>250 anst.)': ['Innovation Fund', 'Horizon Europe', 'Digital Europe'],
+  'Kommun / Region': ['ESF+', 'ERUF', 'Interreg'],
+  'Universitet / Forskningsinstitut': ['Horizon Europe', 'Digital Europe', 'LIFE'],
+  'Klimat &amp; Hållbarhet': ['LIFE', 'Innovation Fund', 'Horizon Europe'],
+  'Digital teknik / AI': ['Digital Europe', 'Horizon Europe', 'EIC Accelerator'],
+  'Hälsa &amp; Life Sciences': ['Horizon Europe', 'EIC Accelerator', 'Eurostars'],
+  'Industri &amp; Produktion': ['Innovation Fund', 'Horizon Europe', 'Eurostars'],
+  'Social inkludering': ['ESF+', 'ERUF', 'Interreg'],
+};
+
+let currentQ = 0;
+let answers = [];
+
+function initMatcher() {
+  currentQ = 0;
+  answers = [];
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const pf = document.getElementById('progressFill');
+  if (pf) pf.style.width = (currentQ / questions.length * 100) + '%';
+  const content = document.getElementById('matcherContent');
+  if (!content) return;
+  if (currentQ >= questions.length) {
+    showResults();
+    return;
+  }
+  const q = questions[currentQ];
+  content.innerHTML = `
+    <div class="question-card">
+      <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.25em;color:var(--muted);margin-bottom:12px">Fråga ${currentQ+1} av ${questions.length}</p>
+      <h3>${q.q}</h3>
+      <div class="options">
+        ${q.opts.map(o => `<button class="option" onclick="selectOption(this,'${o}')">${o}</button>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function selectOption(el, val) {
+  el.classList.add('selected');
+  answers.push(val);
+  setTimeout(() => {
+    currentQ++;
+    renderQuestion();
+  }, 400);
+}
+
+function showResults() {
+  const pf = document.getElementById('progressFill');
+  if (pf) pf.style.width = '100%';
+  const content = document.getElementById('matcherContent');
+
+  // Build scores
+  const scores = {};
+  const all = ['Horizon Europe','EIC Accelerator','Digital Europe','LIFE','Innovation Fund','ESF+','ERUF','Eurostars','Interreg','CEF'];
+  all.forEach(p => scores[p] = 10 + Math.floor(Math.random()*15));
+
+  answers.forEach(a => {
+    const matches = programMatches[a] || [];
+    matches.forEach((p, i) => {
+      if (scores[p] !== undefined) scores[p] += [35,25,15][i] || 10;
+    });
+  });
+
+  const sorted = Object.entries(scores).sort((a,b) => b[1]-a[1]).slice(0,5);
+  const max = sorted[0][1];
+
+  const descriptions = {
+    'Horizon Europe': 'Världens största FoU-program. 95,5B EUR.',
+    'EIC Accelerator': 'Deep tech startups. Max 2,5M EUR bidrag.',
+    'Digital Europe': 'AI, cybersäkerhet, digitalisering.',
+    'LIFE': 'Miljö, natur och klimat.',
+    'Innovation Fund': 'Grön teknikdemo i stor skala.',
+    'ESF+': 'Social inkludering och sysselsättning.',
+    'ERUF': 'Regional konkurrenskraft.',
+    'Eurostars': 'SME-forskning med internationell partner.',
+    'Interreg': 'Gränsöverskridande samarbete.',
+    'CEF': 'Transport, energi, digital infrastruktur.',
+  };
+
+  content.innerHTML = `
+    <div style="text-align:center;margin-bottom:40px">
+      <h2 style="font-size:36px">Era bästa matchningar ✓</h2>
+      <p style="color:var(--muted);margin-top:8px">Baserat på era svar rekommenderar vi dessa program:</p>
+    </div>
+    ${sorted.map(([name,score]) => `
+      <div class="result-card">
+        <div>
+          <div class="result-name">${name}</div>
+          <div class="result-desc">${descriptions[name]||''}</div>
+        </div>
+        <div class="result-score">
+          <span class="score-badge">${Math.min(99,Math.round(score/max*100))}%</span>
+        </div>
+      </div>
+    `).join('')}
+    <div style="text-align:center;margin-top:40px">
+      <a class="btn btn-black" href="#kontakt" onclick="showPage('kontakt')">Boka gratis Reality Check →</a>
+      <p style="margin-top:16px"><a href="#" onclick="initMatcher()" style="color:var(--blue);font-size:14px;font-weight:600">Kör om scannern</a></p>
+    </div>
+  `;
+}
+
+// ─── GALLERY4 CAROUSEL ───
+(function(){
+  function initG4(trackId, prevId, nextId, dotsId){
+    const track = document.getElementById(trackId);
+    if(!track) return;
+    const items = Array.from(track.querySelectorAll('.g4-item'));
+    const dots  = Array.from(document.querySelectorAll('#'+dotsId+' .g4-dot'));
+    const prev  = document.getElementById(prevId);
+    const next  = document.getElementById(nextId);
+    let current = 0;
+
+    function update(){
+      dots.forEach((d,i)=>d.classList.toggle('active',i===current));
+      if(prev) prev.disabled = current===0;
+      if(next) next.disabled = current===items.length-1;
+    }
+
+    function goTo(idx){
+      current = Math.max(0,Math.min(idx,items.length-1));
+      const pl = parseInt(getComputedStyle(track).paddingLeft)||24;
+      track.scrollTo({left:items[current].offsetLeft-pl, behavior:'smooth'});
+      update();
+    }
+
+    track.addEventListener('scroll',()=>{
+      const w = (items[0].offsetWidth+20)||340;
+      current = Math.max(0,Math.min(Math.round(track.scrollLeft/w),items.length-1));
+      update();
+    },{passive:true});
+
+    if(prev) prev.addEventListener('click',()=>goTo(current-1));
+    if(next) next.addEventListener('click',()=>goTo(current+1));
+    dots.forEach((d,i)=>d.addEventListener('click',()=>goTo(i)));
+    update();
+  }
+
+  document.addEventListener('DOMContentLoaded',()=>{
+    initG4('g4-track-home','g4-prev-home','g4-next-home','g4-dots-home');
+    initG4('g4-track','g4-prev','g4-next','g4-dots');
+  });
+})();
+
+// ─── BOKNINGSKALENDER ───
+(function(){
+  const MONTHS = ['Januari','Februari','Mars','April','Maj','Juni','Juli','Augusti','September','Oktober','November','December'];
+  const DAYS   = ['Söndag','Måndag','Tisdag','Onsdag','Torsdag','Fredag','Lördag'];
+  const MSHORT = ['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+  const TIMES  = ['09:00','10:00','11:00','13:00','14:00','15:00','16:00'];
+  let yr, mo, selDate = null, selTime = null;
+
+  function render() {
+    const lbl = document.getElementById('bk-cal-label');
+    if (!lbl) return;
+    lbl.textContent = MONTHS[mo] + ' ' + yr;
+    const today = new Date(); today.setHours(0,0,0,0);
+    const tomorrow = new Date(today); tomorrow.setDate(today.getDate()+1);
+    const max = new Date(today); max.setDate(today.getDate()+60);
+    const first = new Date(yr, mo, 1);
+    const last  = new Date(yr, mo+1, 0);
+    let dow = first.getDay()-1; if (dow<0) dow=6;
+    let html='';
+    for(let i=0;i<dow;i++) html+='<div class="bk-d empty"></div>';
+    for(let d=1;d<=last.getDate();d++){
+      const dt = new Date(yr,mo,d);
+      const wd = dt.getDay();
+      const disabled = wd===0||wd===6||dt<tomorrow||dt>max;
+      const isToday  = dt.toDateString()===today.toDateString();
+      const picked   = selDate && dt.toDateString()===selDate.toDateString();
+      const ds = yr+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+      let cls='bk-d'+(disabled?' disabled':' avail')+(isToday&&!disabled?' today':'')+(picked?' picked':'');
+      html+=`<div class="${cls}" ${disabled?'':('onclick="bkSel(\''+ds+'\')"')}>${d}</div>`;
+    }
+    document.getElementById('bk-days').innerHTML = html;
+  }
+
+  window.bkPrev = function(){ mo--; if(mo<0){mo=11;yr--;} render(); };
+  window.bkNext = function(){ mo++; if(mo>11){mo=0;yr++;} render(); };
+
+  window.bkSel = function(ds){
+    selDate = new Date(ds+'T12:00:00'); render();
+    document.getElementById('bk-date-lbl').textContent = DAYS[selDate.getDay()]+' '+selDate.getDate()+' '+MSHORT[selDate.getMonth()];
+    document.getElementById('bk-time-grid').innerHTML = TIMES.map(t=>`<div class="bk-time-slot" onclick="bkPickTime('${t}',this)">${t}</div>`).join('');
+    selTime=null; bkGoStep(2);
+  };
+
+  window.bkPickTime = function(t, el){
+    document.querySelectorAll('.bk-time-slot').forEach(s=>s.classList.remove('picked'));
+    el.classList.add('picked'); selTime=t;
+    document.getElementById('bk-summary').textContent = DAYS[selDate.getDay()]+' '+selDate.getDate()+' '+MSHORT[selDate.getMonth()]+' · '+t;
+    setTimeout(()=>bkGoStep(3),160);
+  };
+
+  window.bkGoStep = function(n){
+    [1,2,3,4].forEach(i=>{
+      const p=document.getElementById('bk-panel-'+i);
+      const s=document.getElementById('bk-step-'+i);
+      if(p) p.style.display=i===n?'block':'none';
+      if(s){ s.classList.remove('active','done'); if(i===n) s.classList.add('active'); else if(i<n) s.classList.add('done'); }
+    });
+  };
+
+  window.bkSubmit = function(e){
+    e.preventDefault();
+    document.getElementById('bk-conf-time').textContent  = DAYS[selDate.getDay()]+' '+selDate.getDate()+' '+MSHORT[selDate.getMonth()]+' kl. '+selTime;
+    document.getElementById('bk-conf-email').textContent = document.getElementById('bk-email').value;
+    bkGoStep(4);
+  };
+
+  window.bkReset = function(){ selDate=null; selTime=null; const n=new Date(); yr=n.getFullYear(); mo=n.getMonth(); render(); bkGoStep(1); };
+
+  document.addEventListener('DOMContentLoaded',()=>{ const n=new Date(); yr=n.getFullYear(); mo=n.getMonth(); render(); });
+})();
+
+// Init matcher on load if on verktyg page
+document.addEventListener('DOMContentLoaded', () => {
+  const active = document.querySelector('.page.active');
+  if (active && active.id === 'page-verktyg') initMatcher();
+});
+</script>
+<!-- SVG filter for liquid glass effect -->
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <filter id="container-glass" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05 0.05" numOctaves="1" seed="1" result="turbulence"/>
+      <feGaussianBlur in="turbulence" stdDeviation="2" result="blurredNoise"/>
+      <feDisplacementMap in="SourceGraphic" in2="blurredNoise" scale="70" xChannelSelector="R" yChannelSelector="B" result="displaced"/>
+      <feGaussianBlur in="displaced" stdDeviation="4" result="finalBlur"/>
+      <feComposite in="finalBlur" in2="finalBlur" operator="over"/>
+    </filter>
+  </defs>
+</svg>
+</body>
+</html>
